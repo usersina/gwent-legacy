@@ -191,6 +191,7 @@ namespace Gwent.EditorTools
             private int storyStage;
             private int storyFrames;
             private int storyCrowns;
+            private int emptyFaction; // the story's deck builder: a faction's panel with no deck
             private double phaseStart;
             private BattleController previousBattle;
 
@@ -1012,6 +1013,29 @@ namespace Gwent.EditorTools
                         Check(CardGrid.HeaderFactions.Length == 4 && !CardGrid.HeaderFactions.Contains(Faction.Skellige),
                             "... and the factions a leader is owned of", "story");
                         Check(builder.my_deck.Name == Gwent.Story.StoryGame.StarterDeckName, "... opening on the starter deck", "story");
+                        // On to a faction with a leader owned and no deck yet (the story offers no presets): issue #35
+                        emptyFaction = Array.FindIndex(CardGrid.HeaderFactions, f => !builder.DeckPathsOf(f).Any());
+                        Check(emptyFaction >= 0, "a faction of the story's has no deck yet", "story");
+                        if (emptyFaction < 0)
+                        {
+                            storyPhase = false;
+                            Finish();
+                            return;
+                        }
+                        builder.deckCollection.header.GoToPanel(emptyFaction);
+                        NextStory();
+                        return;
+                    case 8: // that faction: no deck, and "+ New empty deck" opens the name field
+                        DeckBuilder empty = DeckBuilder.Instance;
+                        if (empty.deckCollection.header.CurrentPanel != emptyFaction || empty.deckSummary.myDecks.Count > 0)
+                            return;
+                        TMP_Dropdown list = empty.deckSummary.deckPicker;
+                        Check(list.value == -1 && list.options.Count == 1 && list.placeholder != null && list.placeholder.enabled,
+                            "a faction with no deck: the list says so, nothing chosen in it (value " + list.value + ")", "story");
+                        list.value = list.options.Count - 1; // as the list's entry picked
+                        Check(empty.Naming, "... and its \"+ New empty deck\" opens the name field (issue #35)", "story");
+                        empty.StopNaming();
+                        Check(!empty.Naming && list.value == -1, "... the name field closed, the list says so again", "story");
                         storyPhase = false;
                         Finish();
                         return;

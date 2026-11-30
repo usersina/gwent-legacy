@@ -23,9 +23,13 @@ namespace Gwent.DeckBuilding
         [System.NonSerialized] public List<Deck> myDecks = new List<Deck>();
         public List<string> myPaths = new List<string>();
 
-        // The list's last entry, after the decks: a new empty deck, named first (DeckBuilder.StartNewDeck)
-        // The list's last entry, which opens the name field (the list is chosen by its place, not by this text)
+        // The list's last entry, after the decks: a new empty deck, named first (DeckBuilder.StartNewDeck). The list is chosen
+        // by its place, not by this text
         public static string NewDeckOption { get { return Loc.T(Loc.UI, "deck.new_empty"); } }
+
+        // What the list says when the faction has no deck (in the story, which offers no presets): nothing is chosen in it, so
+        // that picking the new deck is a change of the list's value, the only thing the dropdown tells (issue #35)
+        private TextMeshProUGUI noDeckText;
 
         private async UniTaskVoid Start()
         {
@@ -89,7 +93,9 @@ namespace Gwent.DeckBuilding
                 decks_list_drop.Add(new TMP_Dropdown.OptionData(OpponentDecks.IsPreset(path) ? auxdeck.Name + " " + Loc.T(Loc.UI, "deck.preset_tag") : auxdeck.Name));
             }
             decks_list_drop.Add(new TMP_Dropdown.OptionData(NewDeckOption));
+            NoDeckText().text = Loc.T(Loc.UI, "deck.none");
             deckPicker.AddOptions(decks_list_drop);
+            deckPicker.SetValueWithoutNotify(myDecks.Count > 0 ? 0 : -1);
             if (skipped > 0)
                 UIOverlay.Toast(Loc.T(Loc.UI, "deck.skipped", skipped));
 
@@ -122,7 +128,7 @@ namespace Gwent.DeckBuilding
             {
                 // A new empty deck: its name first, the list back on the deck shown meanwhile
                 int shown = myPaths.FindIndex(p => DeckStorage.SamePath(p, deckBuilder.currentDeckPath));
-                deckPicker.SetValueWithoutNotify(Mathf.Max(0, shown));
+                deckPicker.SetValueWithoutNotify(myDecks.Count > 0 ? Mathf.Max(0, shown) : -1);
                 deckBuilder.StartNewDeck();
                 return;
             }
@@ -132,6 +138,23 @@ namespace Gwent.DeckBuilding
             GameAudio.PlaySfx("deck_select");
             deckCollection.OnDeckChange(myDecks[index], myPaths[index]);
             InitializeDeck();
+        }
+
+        // The list's placeholder (shown while nothing is chosen in it, the value -1): made once, from the caption, dimmer
+        private TextMeshProUGUI NoDeckText()
+        {
+            if (noDeckText != null)
+                return noDeckText;
+            TMP_Text caption = deckPicker.captionText;
+            noDeckText = (TextMeshProUGUI)Instantiate(caption, caption.transform.parent);
+            noDeckText.name = "NoDeck";
+            noDeckText.color = new Color(caption.color.r, caption.color.g, caption.color.b, caption.color.a * 0.6f);
+            noDeckText.raycastTarget = false;
+            noDeckText.enableAutoSizing = true; // as the caption's (Start), which may not have run yet
+            noDeckText.fontSizeMax = caption.fontSize;
+            noDeckText.fontSizeMin = 14;
+            deckPicker.placeholder = noDeckText;
+            return noDeckText;
         }
 
         // Sets the leader stats and ui

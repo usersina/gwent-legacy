@@ -2311,6 +2311,10 @@ MonoBehaviour:
     m_Key: faction.nilfgaard.short
     m_Metadata:
       m_Items: []
+  - m_Id: 8273952056754176
+    m_Key: deck.none
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
