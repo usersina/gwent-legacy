@@ -4,6 +4,17 @@ Every push to `main` is a release: it replaces the one GitHub release, `latest`,
 notes. A push to `main` is only released when this file has a new section since the last release: add one, headed by the
 date, before pushing.
 
+## 2026-11-30
+
+The story's deck builder makes a faction's first deck.
+
+### Deck builder
+
+- In the story, a faction with no deck yet (one of the starting leaders' factions, say) can have one again: its list's
+  "+ New empty deck" did nothing, as it was the list's only entry and already the one chosen (#35). The list now says
+  "No decks yet" until a deck is made, and the entry opens the name field. The same held after deleting a faction's
+  last deck.
+
 ## 2026-11-13
 
 Russian: the game speaks English, Spanish and Russian.
