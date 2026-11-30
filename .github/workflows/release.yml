@@ -35,7 +35,7 @@ jobs:
       version_code: ${{ steps.code.outputs.version_code }}
       build_stamp: ${{ steps.code.outputs.build_stamp }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: CHANGELOG.md has a new section since the last release
@@ -70,7 +70,7 @@ jobs:
         with:
           tool-cache: false
       # No Library cache (see the builds)
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -103,8 +103,8 @@ jobs:
       # No Library cache, here or for the tests: started on a Library restored from an earlier run, the editor was killed
       # (exit code 137) within its first seconds, 4 times out of 6; started on an empty one, every build and test run
       # went through. A release then takes about half an hour (each build 10 to 20 minutes).
-      - uses: actions/checkout@v4
-      - uses: game-ci/unity-builder@v4
+      - uses: actions/checkout@v7
+      - uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -132,7 +132,7 @@ jobs:
           mkdir dist
           cp ${{ env.PROJECT }}/Builds/*/GwentLegacy-* dist/
           ls -l dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: build-${{ matrix.name }}
           path: dist/*
@@ -146,8 +146,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: build-*
           merge-multiple: true
@@ -160,7 +160,7 @@ jobs:
           python3 .github/scripts/version_json.py CHANGELOG.md assets "$GITHUB_REPOSITORY" \
             "${{ needs.prepare.outputs.version_code }}" "$GITHUB_SHA" > version.json
           cat version.json | head -c 600
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: version
           path: version.json
@@ -184,15 +184,16 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      actions: read # deploy-pages looks the artifact up in the run (required since its v4)
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build-web
           path: web
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: version
           path: feed
@@ -203,8 +204,13 @@ jobs:
           test -f site/index.html
           cp feed/version.json site/version.json
           du -sh site
-      - uses: actions/upload-pages-artifact@v3
+      # Named per attempt: re-running this job (a failed deployment) uploads the site again, and deploy-pages refuses a
+      # run with two artifacts of one name
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          name: github-pages-${{ github.run_attempt }}
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

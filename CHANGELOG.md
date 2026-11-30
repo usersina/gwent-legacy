@@ -15,6 +15,11 @@ The story's deck builder makes a faction's first deck.
   "No decks yet" until a deck is made, and the entry opens the name field. The same held after deleting a faction's
   last deck.
 
+### Web
+
+- The browser version has this release too: the last one's web build did not reach the site (its deployment was refused),
+  so the web stayed on the build before.
+
 ## 2026-11-13
 
 Russian: the game speaks English, Spanish and Russian.
