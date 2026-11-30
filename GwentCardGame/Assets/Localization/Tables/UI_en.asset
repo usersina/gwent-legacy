@@ -2318,6 +2318,10 @@ MonoBehaviour:
     m_Localized: Nilfgaard
     m_Metadata:
       m_Items: []
+  - m_Id: 8273952056754176
+    m_Localized: No decks yet
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

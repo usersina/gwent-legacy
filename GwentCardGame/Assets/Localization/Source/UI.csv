@@ -444,6 +444,7 @@ Mazo de batalla: {1}","Не готова к бою: {0}
 deck.battle_deck,Battle deck: {0},Mazo de batalla: {0},Колода для боя: {0}
 deck.preset_note,A preset: changing or naming it makes your own copy,"Un mazo predefinido: si lo cambias o le pones nombre, se crea tu propia copia",Заготовка: при изменении или переименовании создается ваша копия
 deck.new_empty,+ New empty deck,+ Mazo vacío nuevo,+ Новая пустая колода
+deck.none,No decks yet,Aún no hay mazos,Колод пока нет
 deck.skipped,{0} deck file(s) could not be read and were skipped,No se pudieron leer {0} archivos de mazo y se omitieron,"Файлов колод, которые не удалось прочитать и пришлось пропустить: {0}"
 deck.create_first,"Create a deck first: type its name, then press +",Primero crea un mazo: escribe su nombre y presiona +,Сначала создайте колоду: введите название и нажмите +
 deck.wrong_faction,{0} does not belong to this deck's faction,{0} no pertenece a la facción de este mazo,Карта {0} не принадлежит к фракции этой колоды
