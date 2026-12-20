@@ -71,6 +71,18 @@ jobs:
           tool-cache: false
       # No Library cache (see the builds)
       - uses: actions/checkout@v7
+      # The assets are Git LFS objects (docs/git-lfs.md), fetched through a cache: GitHub counts every LFS download
+      # against the repository's monthly bandwidth, and six jobs each pulling every asset would use it up in a few
+      # releases. The cache is keyed on the list of objects, so it is downloaded again only when an asset changes.
+      - name: List the LFS objects
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+      - uses: actions/cache@v5
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-
+      - name: Fetch the LFS objects
+        run: git lfs pull
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -104,6 +116,18 @@ jobs:
       # (exit code 137) within its first seconds, 4 times out of 6; started on an empty one, every build and test run
       # went through. A release then takes about half an hour (each build 10 to 20 minutes).
       - uses: actions/checkout@v7
+      # The assets are Git LFS objects (docs/git-lfs.md), fetched through a cache: GitHub counts every LFS download
+      # against the repository's monthly bandwidth, and six jobs each pulling every asset would use it up in a few
+      # releases. The cache is keyed on the list of objects, so it is downloaded again only when an asset changes.
+      - name: List the LFS objects
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+      - uses: actions/cache@v5
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-
+      - name: Fetch the LFS objects
+        run: git lfs pull
       - uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

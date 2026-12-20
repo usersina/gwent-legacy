@@ -58,8 +58,9 @@ is a folder to put on any static host.
 **Playing**: **Play** > **Single match**, then pick an opponent (or **Story**: The Witcher 3's Gwent across its lands, collecting the cards). Click a card, then a row, to play it; hold Space (or the button) to pass the round.
 The main menu's **How to play** teaches the rules, and [How to play](docs/how-to-play.md) lists every control.
 
-**Developing**: open `GwentCardGame/` with **Unity 6.6 (6000.6.5f1)**. Run the tests from Window > General > Test Runner >
-EditMode, and build every platform with **Gwent > Build > All platforms**. See [Development](docs/development.md).
+**Developing**: the assets are in Git LFS, so install it ([Git LFS](docs/git-lfs.md)) before cloning. Open `GwentCardGame/`
+with **Unity 6.6 (6000.6.5f1)**. Run the tests from Window > General > Test Runner > EditMode, and build every platform
+with **Gwent > Build > All platforms**. See [Development](docs/development.md).
 
 ## Documentation
 
@@ -72,6 +73,7 @@ The [docs](docs/README.md) hold the full details:
 | [The AI](docs/ai.md)                               | The three difficulties and the AI's decks                                                        |
 | [Play on LAN](docs/lan.md)                         | The lobby, the turn clock, chat, lost connections, rematches, [fair play](docs/lan-fair-play.md) |
 | [Development](docs/development.md)                 | The project's layout and where the game keeps its data                                           |
+| [Git LFS](docs/git-lfs.md)                         | The assets in Git LFS: setting it up, adding a file type                                         |
 | [Testing](docs/testing.md)                         | Unit tests, the autoplay and monkey tests, LAN bots                                              |
 | [The game log](docs/game-log.md)                   | Every event as a line of JSON                                                                    |
 | [Builds and releases](docs/builds-and-releases.md) | Building every platform, the build number, releasing                                             |

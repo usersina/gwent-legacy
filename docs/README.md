@@ -22,6 +22,8 @@ The full details of the game and of how it is made. For a quick look at the proj
 
 - **[Development](development.md)**: getting started, the project's layout, where the game keeps its data
   - [Getting started](development.md#getting-started) · [Project layout](development.md#project-layout) · [Where the game keeps its data](development.md#where-the-game-keeps-its-data) · [AI agents (MCP)](development.md#ai-agents-mcp)
+- **[Git LFS](git-lfs.md)**: the assets in Git LFS, setting it up, adding a file type, the CI's cache
+  - [What is in LFS](git-lfs.md#what-is-in-lfs) · [Setting up](git-lfs.md#setting-up) · [Adding a file type](git-lfs.md#adding-a-file-type) · [When something looks wrong](git-lfs.md#when-something-looks-wrong) · [The history rewrite](git-lfs.md#the-history-rewrite)
 - **[Testing](testing.md)**: unit tests, the autoplay and monkey tests, LAN bots
   - [Unit tests](testing.md#unit-tests) · [Autoplay smoke test](testing.md#autoplay-smoke-test) · [Monkey test](testing.md#monkey-test) · [Touch controls in the editor](testing.md#touch-controls-in-the-editor) · [LAN tests and bots](testing.md#lan-tests-and-bots) · [From the command line](testing.md#from-the-command-line)
 - **[The game log](game-log.md)**: every event as a line of JSON, for people and AI agents

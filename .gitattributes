@@ -1,5 +1,11 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Git LFS: binary assets are stored as LFS objects, the repository keeping only small pointers to them (see
+# docs/git-lfs.md). The extensions are matched in either case (background.PNG). Unity's .meta files, scenes, prefabs
+# and other YAML assets stay in Git: they are text, and they are diffed and merged.
+
+# Images
 *.[pP][nN][gG] filter=lfs diff=lfs merge=lfs -text
 *.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text
 *.[jJ][pP][eE][gG] filter=lfs diff=lfs merge=lfs -text
@@ -13,21 +19,29 @@
 *.[hH][dD][rR] filter=lfs diff=lfs merge=lfs -text
 *.[wW][eE][bB][pP] filter=lfs diff=lfs merge=lfs -text
 *.[iI][cC][oO] filter=lfs diff=lfs merge=lfs -text
+
+# Audio
 *.[mM][pP]3 filter=lfs diff=lfs merge=lfs -text
 *.[wW][aA][vV] filter=lfs diff=lfs merge=lfs -text
 *.[oO][gG][gG] filter=lfs diff=lfs merge=lfs -text
 *.[aA][iI][fF] filter=lfs diff=lfs merge=lfs -text
 *.[aA][iI][fF][fF] filter=lfs diff=lfs merge=lfs -text
 *.[fF][lL][aA][cC] filter=lfs diff=lfs merge=lfs -text
+
+# Fonts, and TextMesh Pro's font assets (text, but each about 2 MB of atlas no one diffs)
 *.[tT][tT][fF] filter=lfs diff=lfs merge=lfs -text
 *.[oO][tT][fF] filter=lfs diff=lfs merge=lfs -text
+*SDF.asset filter=lfs diff=lfs merge=lfs -text
+
+# Models and video
 *.[fF][bB][xX] filter=lfs diff=lfs merge=lfs -text
 *.[oO][bB][jJ] filter=lfs diff=lfs merge=lfs -text
 *.[bB][lL][eE][nN][dD] filter=lfs diff=lfs merge=lfs -text
 *.[mM][pP]4 filter=lfs diff=lfs merge=lfs -text
 *.[mM][oO][vV] filter=lfs diff=lfs merge=lfs -text
 *.[wW][eE][bB][mM] filter=lfs diff=lfs merge=lfs -text
+
+# Documents and archives
 *.[pP][dD][fF] filter=lfs diff=lfs merge=lfs -text
 *.[zZ][iI][pP] filter=lfs diff=lfs merge=lfs -text
 *.[uU][nN][iI][tT][yY][pP][aA][cC][kK][aA][gG][eE] filter=lfs diff=lfs merge=lfs -text
-*SDF.asset filter=lfs diff=lfs merge=lfs -text
