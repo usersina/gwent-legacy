@@ -13,8 +13,8 @@
 
 The assets are stored with Git LFS: install it and run `git lfs install` before cloning (see [Git LFS](git-lfs.md)).
 
-Open `GwentCardGame/` with **Unity 6.6 (6000.6.5f1)**. The project was upgraded from 2019.4; the last 2019.4 commit is `177de6c`.
-Rendering uses the Universal Render Pipeline (URP 17.6, settings in `Assets/Settings`). The game is all UI, so HDR, MSAA, shadows
+Open `GwentCardGame/` with **Unity 6.7 LTS (6000.7.1f1)**. The project was upgraded from 2019.4; the last 2019.4 commit is `177de6c`.
+Rendering uses the Universal Render Pipeline (URP 17.7, settings in `Assets/Settings`). The game is all UI, so HDR, MSAA, shadows
 and post-processing are off.
 
 The packages it needs (UniTask, LitMotion, ParticleEffectForUGUI, Unity Transport...) come through the package manager

@@ -106,12 +106,12 @@ unity test GwentCardGame --mode EditMode --output editmode-results.xml
 The story's balance report, by name:
 
 ```bash
-<path-to>/6000.6.5f1/Editor/Unity -batchmode -nographics -projectPath GwentCardGame -runTests -testPlatform EditMode -testFilter Gwent.Rules.Tests.StoryBalanceTests.HowHardTheStoryIs -testResults balance.xml
+<path-to>/6000.7.1f1/Editor/Unity -batchmode -nographics -projectPath GwentCardGame -runTests -testPlatform EditMode -testFilter Gwent.Rules.Tests.StoryBalanceTests.HowHardTheStoryIs -testResults balance.xml
 ```
 
 The autoplay test needs the editor to stay open after the method returns, so it runs the editor directly (the CLI's `run` always
 adds `-quit`):
 
 ```bash
-<path-to>/6000.6.5f1/Editor/Unity -batchmode -nographics -projectPath GwentCardGame -executeMethod Gwent.EditorTools.GwentAutoplay.RunBatch -autoplayReport autoplay-report.txt -logFile autoplay.log
+<path-to>/6000.7.1f1/Editor/Unity -batchmode -nographics -projectPath GwentCardGame -executeMethod Gwent.EditorTools.GwentAutoplay.RunBatch -autoplayReport autoplay-report.txt -logFile autoplay.log
 ```

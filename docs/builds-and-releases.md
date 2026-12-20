@@ -89,7 +89,7 @@ that update one another: `-buildNumber 10001`, then `-buildNumber 10002`.
 ## Releases
 
 **Every push to `main` is a release.** `.github/workflows/release.yml` runs the EditMode tests, builds the five platforms on
-GitHub's machines ([GameCI](https://game.ci), Unity 6000.6.5f1, `Gwent.EditorTools.GwentBuild.BuildAllBatch` for each) and replaces
+GitHub's machines ([GameCI](https://game.ci), Unity 6000.7.1f1, `Gwent.EditorTools.GwentBuild.BuildAllBatch` for each) and replaces
 the one release, tagged `latest`, with the new archives; its notes are the newest section of [`CHANGELOG.md`](../CHANGELOG.md),
 followed by the downloads and their checksums. Nothing is published unless the tests and all five builds pass, and a push whose
 `CHANGELOG.md` has no new section since the last release is not released (its run checks the changelog, skips the rest and

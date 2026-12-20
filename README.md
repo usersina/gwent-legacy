@@ -59,7 +59,7 @@ is a folder to put on any static host.
 The main menu's **How to play** teaches the rules, and [How to play](docs/how-to-play.md) lists every control.
 
 **Developing**: the assets are in Git LFS, so install it ([Git LFS](docs/git-lfs.md)) before cloning. Open `GwentCardGame/`
-with **Unity 6.6 (6000.6.5f1)**. Run the tests from Window > General > Test Runner > EditMode, and build every platform
+with **Unity 6.7 LTS (6000.7.1f1)**. Run the tests from Window > General > Test Runner > EditMode, and build every platform
 with **Gwent > Build > All platforms**. See [Development](docs/development.md).
 
 ## Documentation
