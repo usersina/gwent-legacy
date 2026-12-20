@@ -114,6 +114,9 @@
         symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
 #endif
         streamingAssetsUrl: "StreamingAssets",
+        // Every file the game writes (decks, replays, the story's save) reaches the browser's storage (IndexedDB) by
+        // itself: Unity 6.7 deprecates syncing it by hand
+        autoSyncPersistentDataPath: true,
         fullscreenElementID: "unity-container", // the game's own Fullscreen switch (Settings > Display, on a computer)
         companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},

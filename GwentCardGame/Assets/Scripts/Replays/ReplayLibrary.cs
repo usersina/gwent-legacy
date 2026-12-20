@@ -40,7 +40,6 @@ namespace Gwent.Replays
                 Directory.CreateDirectory(Folder);
                 string file = Path.Combine(Folder, "battle-" + record.Saved.ToString("yyyyMMdd-HHmmss-fff") + (seat ? "" : "-guest") + Extension);
                 Write(file, record);
-                DeckStorage.SyncWritten();
                 GameLog.Event(LogCategory.Game, "replay_saved", "kind", kind, "events", record.Events, "file", Path.GetFileName(file));
                 return new Entry { File = file, Record = record };
             }
@@ -77,7 +76,6 @@ namespace Gwent.Replays
             {
                 if (File.Exists(entry.File))
                     File.Delete(entry.File);
-                DeckStorage.SyncWritten();
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {

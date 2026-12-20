@@ -16,6 +16,11 @@ The game is built on Unity 6.7 LTS, the engine's long-term support release.
 - The repository keeps its art, music and fonts in Git LFS: a clone is a few megabytes of history plus the current assets,
   instead of 525 MB.
 
+### Web
+
+- Decks, replays and the story's save reach the browser's storage by themselves on every change (Unity 6.7's own way),
+  instead of the game asking for it after each save: the browser's console no longer warns of the old way's coming end.
+
 ## 2026-11-30
 
 The story's deck builder makes a faction's first deck.
