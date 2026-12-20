@@ -4,6 +4,18 @@ Every push to `main` is a release: it replaces the one GitHub release, `latest`,
 notes. A push to `main` is only released when this file has a new section since the last release: add one, headed by the
 date, before pushing.
 
+## 2026-12-20
+
+The game is built on Unity 6.7 LTS, the engine's long-term support release.
+
+### Under the hood
+
+- Unity 6.6 → Unity 6.7 LTS (6000.7.1f1), with the packages the game uses moved along: URP 17.7, Addressables 4.2,
+  Localization 2.0, Input System 6.7 and Unity Transport 6.7. As before, a LAN battle needs both players on the
+  same build.
+- The repository keeps its art, music and fonts in Git LFS: a clone is a few megabytes of history plus the current assets,
+  instead of 525 MB.
+
 ## 2026-11-30
 
 The story's deck builder makes a faction's first deck.
