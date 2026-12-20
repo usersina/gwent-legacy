@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using Gwent.Rules;
 using UnityEngine;
 
@@ -8,8 +7,8 @@ namespace Gwent.Core
 {
     // Deck files on disk: <persistentDataPath>/Decks/<faction>/<name>.json (the story's: <persistentDataPath>/Story/Decks,
     // DeckContext). Decks that ship with the game (the AI's, offered as presets) are read from Resources, by a
-    // "resource://<path>" path. In a browser the files are stored in the browser's storage after every change
-    // (Plugins/WebGL/GwentStorage.jslib).
+    // "resource://<path>" path. In a browser the files reach the browser's storage (IndexedDB) by themselves on every change:
+    // the web page starts the game with autoSyncPersistentDataPath (WebGLTemplates/GwentLegacy/index.html).
     public static class DeckStorage
     {
         public const string ResourcePrefix = "resource://";
@@ -132,7 +131,6 @@ namespace Gwent.Core
                     File.Replace(temp, path, null); // one step: the deck is never missing, even if the game dies here
                 else
                     File.Move(temp, path);
-                Stored();
                 return true;
             }
             catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException || e is System.ArgumentException)
@@ -147,7 +145,6 @@ namespace Gwent.Core
             try
             {
                 File.Delete(path);
-                Stored();
                 return true;
             }
             catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException || e is System.ArgumentException)
@@ -155,25 +152,6 @@ namespace Gwent.Core
                 Debug.LogError("Could not delete deck " + path + ": " + e.Message);
                 return false;
             }
-        }
-
-    #if UNITY_WEBGL && !UNITY_EDITOR
-        [DllImport("__Internal")]
-        private static extern void GwentSyncFiles();
-    #endif
-
-        // Other files the game writes (replays) to the browser's storage too, as the decks' are
-        public static void SyncWritten()
-        {
-            Stored();
-        }
-
-        // The files written reach the browser's storage (elsewhere they are on disk already)
-        private static void Stored()
-        {
-    #if UNITY_WEBGL && !UNITY_EDITOR
-            GwentSyncFiles();
-    #endif
         }
 
         // Same file, whatever the separators / case (Windows paths saved by older versions); a deck of the game's own by

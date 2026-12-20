@@ -60,7 +60,6 @@ namespace Gwent.Story
                     File.Replace(temp, FilePath, null); // one step: the save is never missing, even if the game dies here
                 else
                     File.Move(temp, FilePath);
-                DeckStorage.SyncWritten();
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
@@ -84,7 +83,6 @@ namespace Gwent.Story
                     File.Move(FilePath, Path.Combine(aside, FileName));
                 if (Directory.Exists(decks))
                     Directory.Move(decks, Path.Combine(aside, "Decks"));
-                DeckStorage.SyncWritten();
                 GameLog.Event(LogCategory.Game, "story_set_aside", "folder", aside);
                 return true;
             }
