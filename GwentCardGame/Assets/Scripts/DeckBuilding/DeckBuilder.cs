@@ -124,11 +124,10 @@ namespace Gwent.DeckBuilding
 
         // Escape (and Android's Back button) goes back to the main menu, unless something of the builder's own was open the
         // frame before: then that press closes it, one thing at a time. A card's details; a list's menu of orders; the name being typed (its field
-        // cancels the name itself while it has the keyboard, so only a field left open without it is closed here); the deck
-        // list (it closes on the press itself while one of its entries is selected; otherwise here); a list's search. The dialogs over the
-        // builder, the leaders' too, take the press before this.
+        // cancels the name itself while it has the keyboard, so only a field left open without it is closed here); a list's
+        // search. The dialogs over the builder, the leaders and the deck library too, take the press before this.
         private bool escapeCloses;
-        private bool detailsOpen, nameTyped, listOpen;
+        private bool detailsOpen, nameTyped;
         private ListHeader sorting, searching; // the list whose menu, or whose search, is open
         private CardGrid[] grids;
 
@@ -136,7 +135,6 @@ namespace Gwent.DeckBuilding
         {
             detailsOpen = deckCollection.cardDetails != null && deckCollection.cardDetails.activeInHierarchy;
             nameTyped = nameField != null && nameField.isFocused;
-            listOpen = deckSummary.deckPicker.IsExpanded;
             if (grids == null)
                 grids = FindObjectsByType<CardGrid>();
             sorting = searching = null;
@@ -148,7 +146,7 @@ namespace Gwent.DeckBuilding
                 if (grid.Header.SearchOpen && (searching == null || grid.Header.SearchField.isFocused))
                     searching = grid.Header;
             }
-            escapeCloses = naming || listOpen || detailsOpen || sorting != null || searching != null;
+            escapeCloses = naming || detailsOpen || sorting != null || searching != null;
         }
 
         private void OnEscape()
@@ -165,11 +163,6 @@ namespace Gwent.DeckBuilding
             {
                 if (!nameTyped)
                     StopNaming();
-            }
-            else if (listOpen)
-            {
-                if (deckSummary.deckPicker.IsExpanded)
-                    deckSummary.deckPicker.Hide();
             }
             else if (searching != null)
                 searching.CloseSearch();
@@ -314,46 +307,41 @@ namespace Gwent.DeckBuilding
         }
 
         //------------------------------------The deck's name---------------------------------------------------//
-        // The deck list's row: the list, the pencil, the trash. The pencil names the deck shown: the list gives way to a
-        // field holding its name, chosen whole (typing replaces it); Enter or the pencil, now a check, keeps the name;
-        // Escape or the trash, now a cross, leaves things as they were (clicking elsewhere leaves the field open). Your own
-        // deck is renamed; a preset stays as it is and the name goes to your own copy of it (the field offers a free
-        // "(copy)" name). The list's last entry, "+ New empty deck", opens the same field for a new deck with no cards.
+        // The deck's row: its tile (DeckTile: a click opens the deck library), the pencil, the trash. The pencil names the
+        // deck shown: the tile gives way to a field holding its name, chosen whole (typing replaces it); Enter or the pencil,
+        // now a check, keeps the name; Escape or the trash, now a cross, leaves things as they were (clicking elsewhere leaves
+        // the field open). Your own deck is renamed; a preset stays as it is and the name goes to your own copy of it (the
+        // field offers a free "(copy)" name). A new deck opens the same field once it shows.
         private TMP_InputField nameField;
         private UnityEngine.UI.Image pencilIcon, trashIcon;
         private Sprite pencilSprite, trashSprite;
         private bool naming;
-        private bool creating; // naming a new empty deck (else the deck shown)
         private int namedFrame = -1; // Enter and the keyboard's Done may both end one edit
 
         public bool Naming { get { return naming; } }
 
-        // The list, the pencil and the trash on one row (the buttons at their touch size on a phone), the name field
-        // over the list, hidden until the pencil is pressed
+        // The tile, the pencil and the trash on one row (the buttons at their touch size on a phone), the name field over the
+        // tile, hidden until the pencil is pressed
         private void LayOutDeckControls()
         {
-            RectTransform list = (RectTransform)deckSummary.deckPicker.transform;
+            RectTransform tile = deckSummary.deckTile;
             GameObject pencil = GameObject.Find("RenameBtn"), trash = GameObject.Find("DeleteBtn");
             nameField = FindAnyObjectByType<TMP_InputField>();
             if (pencil == null || trash == null || nameField == null)
                 return;
-            const float gap = 6, wider = 40; // the list reaches further left, for longer names
+            const float gap = 6, wider = 40; // the tile reaches further left than the scene's, for longer names
             RectTransform pencil_rect = (RectTransform)pencil.transform, trash_rect = (RectTransform)trash.transform;
-            float left = list.anchoredPosition.x - list.sizeDelta.x / 2 - wider;
+            float left = tile.anchoredPosition.x - tile.sizeDelta.x / 2 - wider;
             pencil_rect.anchoredPosition = new Vector2(trash_rect.anchoredPosition.x - trash_rect.sizeDelta.x / 2 - gap - pencil_rect.sizeDelta.x / 2,
                 trash_rect.anchoredPosition.y);
             float right = pencil_rect.anchoredPosition.x - pencil_rect.sizeDelta.x / 2 - gap;
-            list.sizeDelta = new Vector2(right - left, list.sizeDelta.y);
-            list.anchoredPosition = new Vector2((left + right) / 2, list.anchoredPosition.y);
+            tile.sizeDelta = new Vector2(right - left, tile.sizeDelta.y);
+            tile.anchoredPosition = new Vector2((left + right) / 2, tile.anchoredPosition.y);
             RectTransform field = (RectTransform)nameField.transform;
-            field.anchoredPosition = list.anchoredPosition;
-            field.sizeDelta = list.sizeDelta;
+            field.anchoredPosition = tile.anchoredPosition;
+            field.sizeDelta = new Vector2(tile.sizeDelta.x, 56);
             nameField.characterLimit = DeckRules.MaxNameLength;
             nameField.gameObject.SetActive(false);
-            // The list opens on up to six entries, "+ New empty deck" among them (it shrinks to fewer)
-            RectTransform template = deckSummary.deckPicker.template;
-            if (template != null)
-                template.sizeDelta = new Vector2(template.sizeDelta.x, 6 * list.sizeDelta.y);
 
             pencilIcon = pencil.GetComponent<UnityEngine.UI.Image>();
             trashIcon = trash.GetComponent<UnityEngine.UI.Image>();
@@ -378,28 +366,19 @@ namespace Gwent.DeckBuilding
                 StartNaming();
         }
 
-        // The list's "+ New empty deck": the name field, offering a free "New deck" name
-        public void StartNewDeck()
+        private void StartNaming()
         {
-            if (naming)
-                StopNaming();
-            StartNaming(true);
-        }
-
-        private void StartNaming(bool create = false)
-        {
-            if (nameField == null || !create && (currentDeckPath == EmptyDeckResourcePath || my_deck.Name == DeckRules.EmptyDeckName))
+            if (nameField == null || !HasDeck)
             {
                 RejectName(Loc.T(Loc.UI, "deck.choose_first"));
                 return;
             }
             naming = true;
-            creating = create;
-            deckSummary.deckPicker.gameObject.SetActive(false);
+            deckSummary.deckTile.gameObject.SetActive(false);
             nameField.gameObject.SetActive(true);
             if (nameField.placeholder is TMP_Text placeholder)
-                placeholder.text = Loc.T(Loc.UI, create ? "deck.name_new" : ShowsPreset ? "deck.name_your_copy" : "deck.name");
-            nameField.text = create ? FreeNewDeckName() ?? "" : ShowsPreset ? FreeCopyName() ?? "" : my_deck.Name;
+                placeholder.text = Loc.T(Loc.UI, ShowsPreset ? "deck.name_your_copy" : "deck.name");
+            nameField.text = ShowsPreset ? FreeCopyName(my_deck) ?? "" : my_deck.Name;
             pencilIcon.sprite = UITheme.Current.iconCheck != null ? UITheme.Current.iconCheck : pencilSprite;
             trashIcon.sprite = UITheme.Current.iconClose != null ? UITheme.Current.iconClose : trashSprite;
             UpdateDeckActions();
@@ -416,25 +395,24 @@ namespace Gwent.DeckBuilding
             if (!naming)
                 return;
             namedFrame = Time.frameCount;
-            if (!creating && !ShowsPreset && DeckRules.NormalizeDisplayName(nameField.text) == my_deck.Name)
+            if (!ShowsPreset && DeckRules.NormalizeDisplayName(nameField.text) == my_deck.Name)
             {
                 StopNaming();
                 return;
             }
-            if (creating ? CreateDeck(nameField.text) : NameDeck(nameField.text))
+            if (NameDeck(nameField.text))
                 StopNaming();
             else
                 nameField.ActivateInputField();
         }
 
-        // Back to the deck list, nothing named. The field goes a frame later: this may run inside the field's own events.
+        // Back to the deck's tile, nothing named. The field goes a frame later: this may run inside the field's own events.
         public void StopNaming()
         {
             if (!naming)
                 return;
             naming = false;
-            creating = false;
-            deckSummary.deckPicker.gameObject.SetActive(true);
+            deckSummary.deckTile.gameObject.SetActive(true);
             pencilIcon.sprite = pencilSprite;
             trashIcon.sprite = trashSprite;
             UpdateDeckActions();
@@ -455,116 +433,179 @@ namespace Gwent.DeckBuilding
         // preset stays as it was), the deck shown from then on. False, saying why, when the name cannot be had.
         public bool NameDeck(string typed)
         {
-            if (currentDeckPath == EmptyDeckResourcePath || my_deck.Name == DeckRules.EmptyDeckName)
+            if (!HasDeck)
             {
                 RejectName(Loc.T(Loc.UI, "deck.choose_first"));
                 return false;
             }
-            string name = DeckRules.NormalizeDisplayName(typed);
-            string file_name = DeckRules.ToFileName(name);
-            if (file_name == null)
-            {
-                RejectName(Loc.T(Loc.UI, "deck.name_needs_letter"));
-                return false;
-            }
-            if (System.Array.IndexOf(Factions.Playable, my_deck.Faction) < 0)
-                return false; // a hand-edited faction must not choose the folder the deck goes to
-            bool preset = ShowsPreset;
-            if (NameTaken(name, preset ? null : currentDeckPath))
-            {
-                RejectName(Loc.T(Loc.UI, "deck.name_taken", name));
-                return false;
-            }
-            if (!preset)
-                return Rename(name, file_name);
-            if (!SaveCopy(name))
+            if (!ShowsPreset)
+                return Rename(currentDeckPath, typed);
+            string name = FreeOf(typed, my_deck.Faction, null);
+            if (name == null || !SaveCopy(name))
                 return false;
             UIOverlay.Toast(Loc.T(Loc.UI, "deck.saved_copy", name), 4f);
             return true;
         }
 
-        // A new deck of the faction shown, with no cards, under that name (its leader the deck shown's when it is the
-        // faction's), shown from then on. False, saying why, when the name cannot be had.
-        public bool CreateDeck(string typed)
+        // A name typed, tidied; null, saying why, when a deck of the faction cannot have it
+        private string FreeOf(string typed, Faction faction, string own_path)
         {
             string name = DeckRules.NormalizeDisplayName(typed);
-            string file_name = DeckRules.ToFileName(name);
-            if (file_name == null)
+            if (DeckRules.ToFileName(name) == null)
             {
                 RejectName(Loc.T(Loc.UI, "deck.name_needs_letter"));
-                return false;
+                return null;
             }
-            if (System.Array.IndexOf(Factions.Playable, my_deck.Faction) < 0)
-                return false;
-            if (NameTaken(name, null))
+            if (System.Array.IndexOf(Factions.Playable, faction) < 0)
+                return null; // a hand-edited faction must not choose the folder the deck goes to
+            if (NameTaken(name, faction, own_path))
             {
                 RejectName(Loc.T(Loc.UI, "deck.name_taken", name));
-                return false;
+                return null;
             }
-            Deck deck = new Deck
-            {
-                Faction = my_deck.Faction,
-                Name = name,
-                Leader = LeaderIds.BelongsTo(my_deck.Leader, my_deck.Faction) && DeckContext.Supply.Copies(Db.Get(my_deck.Leader)) > 0
-                    ? my_deck.Leader : DeckRules.DefaultLeader(my_deck.Faction, Db, DeckContext.Supply),
-            };
-            string path = DeckStorage.PathFor(deck.Faction, file_name);
-            if (!DeckStorage.Save(deck, path))
-            {
-                RejectName(Loc.T(Loc.UI, "deck.save_failed"));
-                return false;
-            }
-            GameLog.Event(LogCategory.Deck, "deck_added", "path", path);
-            GameAudio.PlaySfx("deck_save");
-            PopulateDeckAssets();
-            deckSummary.LoadDecks(false);
-            deckSummary.SelectDeckPath(path);
-            return true;
+            return name;
         }
 
-        // "New deck", else "New deck 2"... the first no deck of the faction shown has (null: too many)
-        private string FreeNewDeckName()
+        // Renames one of the player's decks, the one shown or another. False, saying why, when the name cannot be had.
+        public bool Rename(string path, string typed)
         {
-            for (int n = 1; n <= MaxPresetCopies; n++)
-            {
-                string name = n == 1 ? "New deck" : "New deck " + n;
-                if (!NameTaken(name, null))
-                    return name;
-            }
-            return null;
-        }
-
-        private bool Rename(string name, string file_name)
-        {
-            string oldPath = currentDeckPath;
-            string newPath = DeckStorage.PathFor(my_deck.Faction, file_name);
-            Deck renamed = new Deck { Faction = my_deck.Faction, Name = name, Leader = my_deck.Leader, Cards = new List<int>(my_deck.Cards) };
+            bool shown = DeckStorage.SamePath(path, currentDeckPath);
+            Deck deck = shown ? my_deck : LoadDeckFromPath(path);
+            if (deck == null || DeckStorage.IsResource(path))
+                return false;
+            string name = FreeOf(typed, deck.Faction, path);
+            if (name == null)
+                return false;
+            string renamed_path = DeckStorage.PathFor(deck.Faction, DeckRules.ToFileName(name));
+            Deck renamed = new Deck { Faction = deck.Faction, Name = name, Leader = deck.Leader, Cards = new List<int>(deck.Cards) };
 
             // Write the new file first, then remove the old one: a failure never loses the deck
-            if (!DeckStorage.Save(renamed, newPath))
+            if (!DeckStorage.Save(renamed, renamed_path))
             {
                 RejectName(Loc.T(Loc.UI, "deck.rename_failed"));
                 return false;
             }
-            if (!DeckStorage.SamePath(oldPath, newPath))
-                DeckStorage.Delete(oldPath);
-            if (DeckStorage.SamePath(DeckStorage.SavedBattleDeck, oldPath))
-                SetBattleDeck(newPath);
+            if (!DeckStorage.SamePath(path, renamed_path))
+                DeckStorage.Delete(path);
+            if (DeckStorage.SamePath(DeckStorage.SavedBattleDeck, path))
+                SetBattleDeck(renamed_path);
 
-            GameLog.Event(LogCategory.Deck, "deck_renamed", "from", oldPath, "to", newPath);
+            GameLog.Event(LogCategory.Deck, "deck_renamed", "from", path, "to", renamed_path);
             GameAudio.PlaySfx("deck_save");
-            my_deck = renamed;
-            currentDeckPath = newPath;
+            DecksChanged(shown ? renamed_path : currentDeckPath);
+            return true;
+        }
+
+        //------------------------------------The deck library's------------------------------------------------//
+        // A deck of the player's own is shown, or a preset (not the empty stand-in of a faction with none)
+        public bool HasDeck { get { return currentDeckPath != EmptyDeckResourcePath && my_deck.Name != DeckRules.EmptyDeckName; } }
+
+        // The deck files changed: the decks of the faction shown read again, that one shown (the one on show staying, it is
+        // not chosen for battle by that)
+        private void DecksChanged(string shown)
+        {
+            bool another = !DeckStorage.SamePath(shown, currentDeckPath);
             PopulateDeckAssets();
             deckSummary.LoadDecks(false);
-            deckSummary.SelectDeckPath(newPath);
-            return true;
+            deckSummary.SelectDeckPath(shown, another);
+        }
+
+        private string wanted;        // the deck to show once the header has reached its faction
+        private bool nameWanted;      // ... and to name then (a new one)
+
+        // Shows a deck, of any faction: the header goes to its faction first. name_it: its name's field opens then.
+        public void ShowDeck(string path, Faction faction, bool name_it = false)
+        {
+            int panel = System.Array.IndexOf(CardGrid.HeaderFactions, faction);
+            if (panel < 0)
+                return;
+            wanted = path;
+            nameWanted = name_it;
+            bool here = my_deck.Faction == faction && deckCollection.header.CurrentPanel == panel;
+            deckCollection.header.GoToPanel(panel);
+            if (here)
+                ShowFactionDecks();
+        }
+
+        // The faction shown changed: the deck asked for (ShowDeck), or its first one
+        public void ShowFactionDecks()
+        {
+            string path = wanted;
+            bool name_it = nameWanted;
+            wanted = null;
+            nameWanted = false;
+            deckSummary.LoadDecks(path == null);
+            if (path == null)
+                return;
+            if (!deckSummary.SelectDeckPath(path))
+                deckSummary.LoadDecks(); // gone, or the header was sent elsewhere meanwhile
+            else if (name_it)
+                StartNaming();
+        }
+
+        // A new deck with no cards, under a free "New deck" name; its path (null, saying why, when it can't be saved)
+        public string NewDeck(Faction faction)
+        {
+            Card leader = my_deck.Faction == faction ? Db.Get(my_deck.Leader) : null; // the one on show, when it can lead it
+            return Add(new Deck
+            {
+                Faction = faction,
+                Name = "New deck",
+                Leader = leader != null && LeaderIds.BelongsTo(leader._id, faction) && DeckContext.Supply.Copies(leader) > 0
+                    ? leader._id : DeckRules.DefaultLeader(faction, Db, DeckContext.Supply),
+            }, n => n == 1 ? "New deck" : "New deck " + n);
+        }
+
+        // The player's own copy of a deck or a preset; its path (null, saying why, when it can't be made)
+        public string Duplicate(string path)
+        {
+            Deck deck = DeckStorage.SamePath(path, currentDeckPath) ? my_deck : LoadDeckFromPath(path);
+            return deck != null ? Add(deck, n => DeckRules.CopyName(deck.Name, n)) : null;
+        }
+
+        // A deck come from a code, under its own name when that is free
+        public string AddShared(Deck deck)
+        {
+            string name = DeckRules.ToFileName(deck.Name) != null ? deck.Name : "New deck";
+            return Add(deck, n => n == 1 ? name : DeckRules.CopyName(name, n - 1));
+        }
+
+        private string Add(Deck deck, System.Func<int, string> names)
+        {
+            string name = System.Array.IndexOf(Factions.Playable, deck.Faction) >= 0 ? FirstFree(names, deck.Faction) : null;
+            if (name == null)
+            {
+                RejectName(Loc.T(Loc.UI, "deck.too_many_copies"));
+                return null;
+            }
+            string path = DeckStorage.PathFor(deck.Faction, DeckRules.ToFileName(name));
+            if (!DeckStorage.Save(new Deck { Faction = deck.Faction, Name = name, Leader = deck.Leader, Cards = new List<int>(deck.Cards) }, path))
+            {
+                RejectName(Loc.T(Loc.UI, "deck.save_failed"));
+                return null;
+            }
+            GameLog.Event(LogCategory.Deck, "deck_added", "path", path);
+            GameAudio.PlaySfx("deck_save");
+            if (deck.Faction == my_deck.Faction)
+                DecksChanged(currentDeckPath);
+            else
+                PopulateDeckAssets();
+            return path;
+        }
+
+        // The first of the names (the 1st, the 2nd...) no deck of the faction has (null: too many)
+        private string FirstFree(System.Func<int, string> names, Faction faction)
+        {
+            for (int n = 1; n <= MaxCopies; n++)
+                if (!NameTaken(names(n), faction, null))
+                    return names(n);
+            return null;
         }
 
         // The pencil (the deck's name: a preset's too, for a copy) and the trash (your own deck; the cross while naming)
         private void UpdateDeckActions()
         {
-            bool deck = currentDeckPath != EmptyDeckResourcePath;
+            bool deck = HasDeck;
             foreach ((string control, bool on) in new[] { ("RenameBtn", deck), ("DeleteBtn", naming || deck && !ShowsPreset) })
             {
                 GameObject button = GameObject.Find(control);
@@ -581,7 +622,7 @@ namespace Gwent.DeckBuilding
                 StopNaming();
                 return;
             }
-            if (deckSummary.deckPicker.options.Count <= 0 || currentDeckPath == EmptyDeckResourcePath)
+            if (!HasDeck)
                 return;
             if (ShowsPreset)
             {
@@ -590,8 +631,18 @@ namespace Gwent.DeckBuilding
                 return;
             }
 
-            string filePath = currentDeckPath;
-            UIOverlay.Confirm(Loc.T(Loc.UI, "deck.delete_ask", my_deck.Name), Loc.T(Loc.UI, "replays.delete"), Loc.T(Loc.UI, "deck.cancel"), () => ConfirmDelete(filePath));
+            AskDelete(currentDeckPath, my_deck.Name);
+        }
+
+        // Asks, then deletes one of the player's decks
+        public void AskDelete(string filePath, string name, System.Action deleted = null)
+        {
+            UIOverlay.Confirm(Loc.T(Loc.UI, "deck.delete_ask", name), Loc.T(Loc.UI, "replays.delete"), Loc.T(Loc.UI, "deck.cancel"), () =>
+            {
+                ConfirmDelete(filePath);
+                if (deleted != null)
+                    deleted();
+            });
         }
 
         public void ConfirmDelete(string filePath)
@@ -606,12 +657,16 @@ namespace Gwent.DeckBuilding
             if (DeckStorage.SamePath(DeckStorage.SavedBattleDeck, filePath))
                 SetBattleDeck(null);
 
-            PopulateDeckAssets();
-            // To make sure deck list is cleared as well
-            deckCollection.UpdateSelectedFaction();
+            if (DeckStorage.SamePath(filePath, currentDeckPath))
+            {
+                PopulateDeckAssets();
+                deckCollection.UpdateSelectedFaction(); // the faction's first deck, or none
+            }
+            else
+                DecksChanged(currentDeckPath);
         }
 
-        private const int MaxPresetCopies = 99;
+        private const int MaxCopies = 99;
 
         // A preset is never changed: its first edit (already made to the deck shown) is saved as the player's own copy,
         // "The Monster Horde (copy)", which is the deck shown and edited from then on
@@ -619,7 +674,7 @@ namespace Gwent.DeckBuilding
         {
             if (!ShowsPreset)
                 return;
-            string name = FreeCopyName();
+            string name = FreeCopyName(my_deck);
             if (name == null)
             {
                 RejectName(Loc.T(Loc.UI, "deck.too_many_copies"));
@@ -629,16 +684,10 @@ namespace Gwent.DeckBuilding
                 UIOverlay.Toast(Loc.T(Loc.UI, "deck.preset_changes", name), 4f);
         }
 
-        // The first "(copy)" name of the deck shown that no deck of its faction has (null: too many)
-        private string FreeCopyName()
+        // The first "(copy)" name of a deck that no deck of its faction has (null: too many)
+        private string FreeCopyName(Deck deck)
         {
-            for (int n = 1; n <= MaxPresetCopies; n++)
-            {
-                string name = DeckRules.CopyName(my_deck.Name, n);
-                if (!NameTaken(name, null))
-                    return name;
-            }
-            return null;
+            return FirstFree(n => DeckRules.CopyName(deck.Name, n), deck.Faction);
         }
 
         // The deck shown, saved as the player's own under that name, and shown from then on (a preset's copy)
@@ -653,19 +702,15 @@ namespace Gwent.DeckBuilding
             }
             GameLog.Event(LogCategory.Deck, "preset_copied", "path", path);
             GameAudio.PlaySfx("deck_save");
-            my_deck = copy;
-            currentDeckPath = path;
-            PopulateDeckAssets();
-            deckSummary.LoadDecks(false);
-            deckSummary.SelectDeckPath(path);
+            DecksChanged(path);
             return true;
         }
 
         // Same display name (ignoring case/spaces) or same file name as another deck of the faction
-        private bool NameTaken(string name, string ignored_path)
+        private bool NameTaken(string name, Faction faction, string ignored_path)
         {
             string file_name = DeckRules.ToFileName(name);
-            foreach (string path in DeckPathsOf(my_deck.Faction))
+            foreach (string path in DeckPathsOf(faction))
             {
                 if (ignored_path != null && DeckStorage.SamePath(path, ignored_path))
                     continue;
@@ -688,7 +733,7 @@ namespace Gwent.DeckBuilding
         // Called whenever the edited deck changes: a valid deck becomes the battle deck, an invalid one stops being it
         public void UpdateBattleDeck()
         {
-            bool real_deck = currentDeckPath != EmptyDeckResourcePath && my_deck.Name != DeckRules.EmptyDeckName;
+            bool real_deck = HasDeck;
             if (real_deck && IsDeckValid(my_deck))
                 SetBattleDeck(currentDeckPath);
             else if (real_deck && DeckStorage.SamePath(DeckStorage.SavedBattleDeck, currentDeckPath))
@@ -723,8 +768,7 @@ namespace Gwent.DeckBuilding
             string battle_name = battle_deck == null ? Loc.T(Loc.UI, DeckContext.InStory ? "deck.starter" : "deck.default_nr")
                 : battle_deck.Name + (OpponentDecks.IsPreset(battle_path) ? " " + Loc.T(Loc.UI, "deck.preset_tag") : "");
 
-            bool editing_real_deck = currentDeckPath != EmptyDeckResourcePath && my_deck.Name != DeckRules.EmptyDeckName;
-            if (editing_real_deck && !IsDeckValid(my_deck))
+            if (HasDeck && !IsDeckValid(my_deck))
             {
                 string problem = DeckRules.Validate(my_deck, Db).FirstOrDefault() ?? (DeckContext.InStory ? DeckContext.Story.DeckProblem(my_deck) : null);
                 battleDeckStatus.text = Loc.T(Loc.UI, "deck.not_ready", problem, battle_name);
@@ -738,6 +782,7 @@ namespace Gwent.DeckBuilding
             if (ShowsPreset)
                 battleDeckStatus.text += "\n" + Loc.T(Loc.UI, "deck.preset_note");
             UpdateDeckActions();
+            deckSummary.Tile.Show();
         }
 
         //----------------------Helper Methods---------------------//

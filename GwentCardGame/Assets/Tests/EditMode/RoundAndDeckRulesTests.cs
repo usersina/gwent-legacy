@@ -336,6 +336,96 @@ namespace Gwent.Rules.Tests
             CollectionAssert.AreEqual(new[] { 7, 27, CardIds.Decoy, 30, 47, 1, CardIds.Scorch }, SortedIds(CardSortOrder.Name, card => names[card._id]));
         }
 
+        private static Deck CodedDeck()
+        {
+            return new Deck
+            {
+                Faction = Faction.Monsters, Name = "Nekkers & co, пять", Leader = LeaderIds.ByFaction[Faction.Monsters][2],
+                Cards = new List<int> { 47, 1, 30, 27, CardIds.Scorch, CardIds.Decoy, CardIds.Decoy, CardIds.Decoy, 208 },
+            };
+        }
+
+        [Test]
+        public void ADeckCodeGivesTheSameDeckBack()
+        {
+            Deck deck = CodedDeck();
+            string code = DeckCode.Write(deck);
+            StringAssert.IsMatch("^GL1-[A-Za-z0-9_-]+$", code);
+            DeckCode.Problem problem;
+            Deck read = DeckCode.Read("My deck: " + code + " , have fun!\n", out problem);
+            Assert.AreEqual(DeckCode.Problem.None, problem);
+            Assert.AreEqual(deck.Faction, read.Faction);
+            Assert.AreEqual(deck.Leader, read.Leader);
+            Assert.AreEqual(deck.Name, read.Name);
+            CollectionAssert.AreEquivalent(deck.Cards, read.Cards);
+            Assert.AreEqual(code, DeckCode.Write(read), "whatever the order of its cards, a deck has one code");
+            deck.Cards = Enumerable.Repeat(5, 20).ToList();
+            CollectionAssert.AreEqual(deck.Cards, DeckCode.Read(DeckCode.Write(deck), out problem).Cards, "more copies than an entry holds");
+            deck.Cards.Clear();
+            Assert.AreEqual(0, DeckCode.Read(DeckCode.Write(deck), out problem).Cards.Count, "an empty deck");
+        }
+
+        [Test]
+        public void ADamagedDeckCodeIsRefused()
+        {
+            string code = DeckCode.Write(CodedDeck());
+            DeckCode.Problem problem;
+            for (int i = DeckCode.Prefix.Length; i < code.Length; i++)
+            {
+                Assert.IsNull(DeckCode.Read(code.Substring(0, i), out problem), "cut at " + i);
+                char other = code[i] == 'A' ? 'Q' : 'A';
+                Assert.IsNull(DeckCode.Read(code.Substring(0, i) + other + code.Substring(i + 1), out problem) , "letter " + i + " changed");
+            }
+            foreach (string text in new[] { null, "", "hello", "GL1", "GL1-", "XGL1-AAAA", new string('A', 100000) })
+            {
+                Assert.IsNull(DeckCode.Read(text, out problem));
+                Assert.AreEqual(DeckCode.Problem.NoCode, problem);
+            }
+            Assert.IsNull(DeckCode.Read("GL2-AAAA", out problem));
+            Assert.AreEqual(DeckCode.Problem.Newer, problem);
+            System.Random random = new System.Random(1);
+            for (int i = 0; i < 2000; i++) // whatever it holds: a deck or a refusal, never an exception
+            {
+                byte[] junk = new byte[random.Next(1, 60)];
+                random.NextBytes(junk);
+                DeckCode.Read("GL1-" + Convert.ToBase64String(junk).TrimEnd('=').Replace('+', '-').Replace('/', '_'), out problem);
+            }
+        }
+
+        private class Owning : ICardSupply
+        {
+            public int Leader;
+            public int Copies(Card card) { return card.IsLeader ? (card._id == Leader ? 1 : 0) : Math.Min(1, DeckRules.MaxCopies(card)); }
+        }
+
+        [Test]
+        public void ADeckFromACodeKeepsWhatItsFactionAndTheCollectionAllow()
+        {
+            const int BlueStripes = 7; // Northern Realms
+            Deck deck = CodedDeck();
+            deck.Cards = new List<int> { 47, 47, 47, 47, 47, 47, 47, BlueStripes, 99999, CardIds.Mardroeme, CardIds.Decoy, CardIds.Decoy };
+            int fiends = DeckRules.MaxCopies(TestBoard.Db.Get(47));
+            Assert.AreEqual(12 - fiends - 2, DeckCode.Fit(deck, TestBoard.Db));
+            CollectionAssert.AreEquivalent(Enumerable.Repeat(47, fiends).Concat(new[] { CardIds.Decoy, CardIds.Decoy }), deck.Cards);
+            Assert.AreEqual(LeaderIds.ByFaction[Faction.Monsters][2], deck.Leader);
+
+            int owned = LeaderIds.ByFaction[Faction.Monsters][1];
+            DeckCode.Fit(deck, TestBoard.Db, new Owning { Leader = owned });
+            CollectionAssert.AreEquivalent(new[] { 47, CardIds.Decoy }, deck.Cards, "in the story, the copies owned");
+            Assert.AreEqual(owned, deck.Leader, "... and a leader owned");
+        }
+
+        [Test]
+        public void ADeckTellsTheUnitsItLacksAndTheSpecialsItHasOver()
+        {
+            Deck deck = new Deck { Faction = Faction.Monsters, Cards = Enumerable.Repeat(47, 18).Concat(Enumerable.Repeat(CardIds.Decoy, 12)).ToList() };
+            Assert.AreEqual(4, DeckRules.UnitsMissing(deck, TestBoard.Db));
+            Assert.AreEqual(2, DeckRules.SpecialsOver(deck, TestBoard.Db));
+            deck.Cards = Enumerable.Repeat(47, 25).ToList();
+            Assert.AreEqual(0, DeckRules.UnitsMissing(deck, TestBoard.Db));
+            Assert.AreEqual(0, DeckRules.SpecialsOver(deck, TestBoard.Db));
+        }
+
         private static List<int> SortedIds(CardSortOrder order, Func<Card, string> name = null)
         {
             int[] cards = { 47, CardIds.Scorch, 1, 30, CardIds.Decoy, 7, 27 };

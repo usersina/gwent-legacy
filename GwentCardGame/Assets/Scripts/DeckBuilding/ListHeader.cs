@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Gwent.Core;
 using Gwent.Rules;
 using Gwent.UI;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Gwent.DeckBuilding
@@ -31,8 +31,8 @@ namespace Gwent.DeckBuilding
         public TMP_InputField SearchField { get; private set; }
 
         // The menu of orders while it is open, its entries in the order they show
-        public IReadOnlyList<Button> SortEntries { get { return entries; } }
-        public bool SortMenuOpen { get { return menu != null; } }
+        public IReadOnlyList<Button> SortEntries { get { return menu != null ? menu.Entries : Array.Empty<Button>(); } }
+        public bool SortMenuOpen { get { return menu != null && DropMenu.Current == menu; } }
         public bool SearchOpen { get { return SearchField != null && SearchField.gameObject.activeSelf; } }
 
         // What the list is searched for ("" for nothing)
@@ -46,8 +46,7 @@ namespace Gwent.DeckBuilding
         private string placedBy;            // the title the magnifier stands beside
         private TextMeshProUGUI line;       // the scene's subtitle
         private RectTransform chevron;
-        private GameObject menu;
-        private readonly List<Button> entries = new List<Button>();
+        private DropMenu menu;
         private RectTransform note;         // over the empty list: no matches
         private TextMeshProUGUI noteText;
         private float searchAt = -1;
@@ -127,75 +126,21 @@ namespace Gwent.DeckBuilding
             rect.sizeDelta = new Vector2(Mathf.Min(ColumnWidth, line.GetPreferredValues(line.text, float.PositiveInfinity, 0).x + 64), rect.sizeDelta.y);
         }
 
-        // The orders under the line, the one in use checked; a click anywhere else (or Escape) closes them. Over the whole
-        // screen's other controls, so that such a click does nothing more.
+        // The orders under the line, the one in use checked
         public void OpenSortMenu()
         {
             if (SortMenuOpen)
                 return;
-            UITheme theme = UITheme.Current;
-            RectTransform canvas = (RectTransform)grid.GetComponentInParent<Canvas>().rootCanvas.transform;
-            Image shield = UIKit.NewImage(canvas, "SortMenu", null, Color.clear, true);
-            shield.rectTransform.Stretch();
-            shield.gameObject.AddComponent<PressToClose>().close = CloseSortMenu;
-            menu = shield.gameObject;
-
-            RectTransform panel = UIKit.Panel(shield.transform, "Panel", true);
-            float height = Touch(52, 68), width = 0;
-            const float pad = 8;
-            for (int i = 0; i < Orders.Length; i++)
-            {
-                CardSortOrder order = Orders[i];
-                Image fill = UIKit.NewImage(panel, "Order " + order, theme.panelSprite, Color.clear, true);
-                RectTransform row = fill.rectTransform;
-                row.anchorMin = new Vector2(0, 1);
-                row.anchorMax = new Vector2(1, 1);
-                row.pivot = new Vector2(0.5f, 1);
-                row.anchoredPosition = new Vector2(0, -pad - i * height);
-                row.sizeDelta = new Vector2(-2 * pad, height);
-                bool chosen = order == Order;
-                TextMeshProUGUI label = UIKit.Text(row, Loc.T(Loc.UI, OrderNames[(int)order]), UIKit.TextStyle.Body, TextAlignmentOptions.MidlineLeft);
-                label.fontSize = Touch(28, 32);
-                label.rectTransform.Stretch(56, 20, 0, 2);
-                width = Mathf.Max(width, label.GetPreferredValues(label.text).x + 56 + 20 + 2 * pad + 8);
-                if (chosen)
-                {
-                    Image check = UIKit.NewImage(row, "Check", theme.iconCheck, theme.goldBright);
-                    check.preserveAspect = true;
-                    check.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(32, 0), new Vector2(32, 32));
-                }
-                Button entry = fill.gameObject.AddComponent<Button>();
-                entry.transition = Selectable.Transition.None;
-                UIStateColors states = fill.gameObject.AddComponent<UIStateColors>();
-                states.Add(fill, UITheme.WithAlpha(theme.gold, 0), UITheme.WithAlpha(theme.gold, 0.16f), UITheme.WithAlpha(theme.gold, 0.28f));
-                states.Add(label, chosen ? theme.goldBright : theme.text, theme.goldBright, theme.goldBright);
-                entry.onClick.AddListener(() => Choose(order));
-                entries.Add(entry);
-            }
-            // The arrow keys go through the entries, and Enter takes one
-            for (int i = 0; i < entries.Count; i++)
-                entries[i].navigation = new Navigation
-                {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = entries[(i + entries.Count - 1) % entries.Count],
-                    selectOnDown = entries[(i + 1) % entries.Count],
-                };
-            Vector3[] corners = new Vector3[4];
-            ((RectTransform)SortButton.transform).GetWorldCorners(corners);
-            Vector2 under = canvas.InverseTransformPoint((corners[0] + corners[3]) / 2);
-            panel.Place(new Vector2(0.5f, 0.5f), under - canvas.rect.center - new Vector2(0, 6), new Vector2(Mathf.Max(width, 300), Orders.Length * height + 2 * pad), new Vector2(0.5f, 1));
+            menu = DropMenu.Open((RectTransform)grid.GetComponentInParent<Canvas>().rootCanvas.transform, (RectTransform)SortButton.transform,
+                Orders.Select(order => new DropMenu.Choice { Name = Loc.T(Loc.UI, OrderNames[(int)order]), Chosen = () => Choose(order) }).ToList(),
+                Array.IndexOf(Orders, Order), () => PointChevron(false));
             PointChevron(true);
-            UIKit.Focus(entries[Array.IndexOf(Orders, Order)]);
         }
 
         public void CloseSortMenu()
         {
-            if (menu == null)
-                return;
-            Destroy(menu);
-            menu = null;
-            entries.Clear();
-            PointChevron(false);
+            if (menu != null)
+                menu.Close();
         }
 
         // Down while the menu is closed, up while it is open
@@ -207,8 +152,6 @@ namespace Gwent.DeckBuilding
 
         private void Choose(CardSortOrder order)
         {
-            GameAudio.PlaySfx("ui_click");
-            CloseSortMenu();
             if (order == Order)
                 return;
             Order = order;
@@ -218,13 +161,6 @@ namespace Gwent.DeckBuilding
                 GameSettings.CollectionOrder = order;
             GameLog.Event(LogCategory.Deck, "sorted", "list", deck ? "deck" : "collection", "order", order);
             grid.Select(grid.selectedTab);
-        }
-
-        // Takes the press itself (left or right), whatever is under the pointer
-        private class PressToClose : MonoBehaviour, IPointerDownHandler
-        {
-            public Action close;
-            public void OnPointerDown(PointerEventData eventData) { close(); }
         }
 
         //----------------------------------------The search----------------------------------------//
@@ -285,46 +221,13 @@ namespace Gwent.DeckBuilding
         {
             UITheme theme = UITheme.Current;
             float height = Touch(52, 60), close_size = Touch(36, 48);
-            RectTransform box = UIKit.Rect("SearchBox", title.transform.parent)
-                .Place(new Vector2(0.5f, 0.5f), TitlePlace, new Vector2(SearchWidth, height));
-            box.gameObject.SetActive(false); // set up before it wakes
+            SearchField = UIKit.InputField(title.transform.parent, "SearchBox", Loc.T(Loc.UI, "deck.search_hint"), 28, 56, close_size + 20);
+            SearchField.characterLimit = MaxQueryLength;
+            RectTransform box = ((RectTransform)SearchField.transform).Place(new Vector2(0.5f, 0.5f), TitlePlace, new Vector2(SearchWidth, height));
             box.SetSiblingIndex(title.transform.GetSiblingIndex() + 1);
-            Image fill = box.gameObject.AddComponent<Image>();
-            fill.sprite = theme.panelSprite;
-            fill.type = Image.Type.Sliced;
-            fill.color = new Color(0.04f, 0.03f, 0.02f, 0.85f);
-            UIKit.NewImage(box, "Outline", theme.panelOutline, theme.gold).rectTransform.Stretch();
             Image glass = UIKit.NewImage(box, "Icon", theme.iconSearch, theme.textMuted);
             glass.preserveAspect = true;
             glass.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(34, 34));
-
-            RectTransform area = UIKit.Rect("Text Area", box).Stretch(56, close_size + 20, 4, 4);
-            area.gameObject.AddComponent<RectMask2D>();
-            TextMeshProUGUI hint = UIKit.Text(area, Loc.T(Loc.UI, "deck.search_hint"), UIKit.TextStyle.Body, TextAlignmentOptions.MidlineLeft);
-            hint.color = theme.textMuted;
-            TextMeshProUGUI text = UIKit.Text(area, "", UIKit.TextStyle.Body, TextAlignmentOptions.MidlineLeft);
-            text.color = theme.textBright;
-            text.richText = false;
-            hint.fontSize = text.fontSize = 28;
-            hint.rectTransform.Stretch();
-            text.rectTransform.Stretch();
-
-            SearchField = box.gameObject.AddComponent<TMP_InputField>();
-            SearchField.textViewport = area;
-            SearchField.textComponent = text;
-            SearchField.placeholder = hint;
-            SearchField.fontAsset = text.font;
-            SearchField.pointSize = 28;
-            SearchField.richText = false;
-            SearchField.lineType = TMP_InputField.LineType.SingleLine;
-            SearchField.characterLimit = MaxQueryLength;
-            SearchField.customCaretColor = true;
-            SearchField.caretColor = theme.goldBright;
-            SearchField.caretWidth = 2;
-            SearchField.selectionColor = UITheme.WithAlpha(theme.gold, 0.35f);
-            SearchField.navigation = new Navigation { mode = Navigation.Mode.None };
-            SearchField.shouldHideMobileInput = false;
-            SearchField.shouldHideSoftKeyboard = false;
             SearchField.onValueChanged.AddListener(_ => searchAt = Time.unscaledTime + SearchDelay);
 
             CloseSearchButton = UIKit.RoundButton(box, "Close", "\u00D7", null, CloseSearch, close_size);

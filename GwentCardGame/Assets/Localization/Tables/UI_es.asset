@@ -1694,8 +1694,8 @@ MonoBehaviour:
     m_Localized: Primero elige un mazo
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370547
-    m_Localized: Ponle nombre a tu mazo nuevo
+  - m_Id: 17313713769627649
+    m_Localized: Tus mazos
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370548
@@ -1739,7 +1739,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370558
-    m_Localized: 'Demasiadas copias de este mazo predefinido: elimina algunas primero'
+    m_Localized: 'Demasiados mazos con este nombre: elimina algunos primero'
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370559
@@ -1770,16 +1770,16 @@ MonoBehaviour:
     m_Localized: 'Un mazo predefinido: si lo cambias o le pones nombre, se crea tu propia copia'
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370566
-    m_Localized: "+ Mazo vac\xEDo nuevo"
+  - m_Id: 17313713769627648
+    m_Localized: 'Tus mazos: elige, crea, copia o comparte uno'
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370567
     m_Localized: No se pudieron leer {0} archivos de mazo y se omitieron
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370568
-    m_Localized: 'Primero crea un mazo: escribe su nombre y presiona +'
+  - m_Id: 17313713308254208
+    m_Localized: Mazos
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370569
@@ -1807,7 +1807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370575
-    m_Localized: 'Primero crea un mazo: "{0}", al final de la lista de mazos'
+    m_Localized: "Primero crea un mazo: abre \"Mazos\", debajo de tu l\xEDder"
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370576
@@ -2368,6 +2368,134 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17274967418421248
     m_Localized: Cartas del mazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627650
+    m_Localized: Haz clic para crear uno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627651
+    m_Localized: Mazo nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627652
+    m_Localized: "Pegar un c\xF3digo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627653
+    m_Localized: Predefinido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627654
+    m_Localized: 'Mazos predefinidos: edita uno para crear tu propia copia'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627655
+    m_Localized: 'Cartas: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627656
+    m_Localized: Se usa en batalla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627657
+    m_Localized: Listo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627658
+    m_Localized: Falta 1 unidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627659
+    m_Localized: Faltan {0} unidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627660
+    m_Localized: "Cartas especiales de m\xE1s: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627661
+    m_Localized: Cambiar nombre, copiar, compartir o eliminar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627662
+    m_Localized: Cambiar nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627663
+    m_Localized: Duplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627664
+    m_Localized: "Copiar c\xF3digo del mazo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627665
+    m_Localized: Eliminar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627666
+    m_Localized: Copiado como "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627667
+    m_Localized: "Se copi\xF3 el c\xF3digo de \"{0}\". Para a\xF1adir el mazo en otro lugar: Mazos > {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627668
+    m_Localized: "Copia este c\xF3digo de mazo:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627669
+    m_Localized: "Pega aqu\xED un c\xF3digo de mazo:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627670
+    m_Localized: GL1-...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627671
+    m_Localized: Pegar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627672
+    m_Localized: "A\xF1adir a tus mazos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627673
+    m_Localized: "Los c\xF3digos de mazo empiezan con GL1-. Para compartir un mazo, abre su men\xFA en la lista de mazos y elige \"Copiar c\xF3digo del mazo\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627674
+    m_Localized: "No hay ning\xFAn c\xF3digo de mazo en este texto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627675
+    m_Localized: "Este c\xF3digo est\xE1 incompleto o mal escrito: c\xF3pialo de nuevo, entero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627676
+    m_Localized: "Este c\xF3digo es de una versi\xF3n m\xE1s nueva del juego: actual\xEDzalo para usarlo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627677
+    m_Localized: "Un mazo de {0}: a\xFAn no tienes ning\xFAn l\xEDder de esa facci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627678
+    m_Localized: 'Se omiten por no estar permitidas en este mazo: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627679
+    m_Localized: 'Se omiten por no tenerlas: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627680
+    m_Localized: "Se cambia el l\xEDder: no puede dirigir este mazo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627681
+    m_Localized: "Se cambia el l\xEDder: no lo tienes"
     m_Metadata:
       m_Items: []
   references:

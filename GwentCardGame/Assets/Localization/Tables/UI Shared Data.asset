@@ -1691,10 +1691,6 @@ MonoBehaviour:
     m_Key: deck.choose_first
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370547
-    m_Key: deck.name_new
-    m_Metadata:
-      m_Items: []
   - m_Id: 15369981370548
     m_Key: deck.name_your_copy
     m_Metadata:
@@ -1767,16 +1763,8 @@ MonoBehaviour:
     m_Key: deck.preset_note
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370566
-    m_Key: deck.new_empty
-    m_Metadata:
-      m_Items: []
   - m_Id: 15369981370567
     m_Key: deck.skipped
-    m_Metadata:
-      m_Items: []
-  - m_Id: 15369981370568
-    m_Key: deck.create_first
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370569
@@ -2365,6 +2353,146 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17274967418421248
     m_Key: deck.lbl_deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713308254208
+    m_Key: deck.decks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627648
+    m_Key: deck.decks_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627649
+    m_Key: deck.library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627650
+    m_Key: deck.none_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627651
+    m_Key: deck.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627652
+    m_Key: deck.paste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627653
+    m_Key: deck.preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627654
+    m_Key: deck.presets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627655
+    m_Key: deck.cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627656
+    m_Key: deck.state_used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627657
+    m_Key: deck.state_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627658
+    m_Key: deck.state_unit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627659
+    m_Key: deck.state_units
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627660
+    m_Key: deck.state_specials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627661
+    m_Key: deck.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627662
+    m_Key: deck.do_rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627663
+    m_Key: deck.do_duplicate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627664
+    m_Key: deck.do_share
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627665
+    m_Key: deck.do_delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627666
+    m_Key: deck.duplicated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627667
+    m_Key: deck.code_copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627668
+    m_Key: deck.code_prompt_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627669
+    m_Key: deck.code_prompt_paste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627670
+    m_Key: deck.code_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627671
+    m_Key: deck.code_paste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627672
+    m_Key: deck.code_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627673
+    m_Key: deck.code_help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627674
+    m_Key: deck.code_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627675
+    m_Key: deck.code_damaged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627676
+    m_Key: deck.code_newer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627677
+    m_Key: deck.code_faction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627678
+    m_Key: deck.code_left_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627679
+    m_Key: deck.code_left_out_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627680
+    m_Key: deck.code_leader
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627681
+    m_Key: deck.code_leader_story
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -15,7 +15,7 @@ namespace Gwent.DeckBuilding
         public DeckBuilder deckBuilder;
         public CardGrid deckCollection;
         public GameObject leaderGo;
-        public TMP_Dropdown deckPicker;
+        public RectTransform deckTile; // where the scene has the deck's tile (DeckTile makes it there)
         [System.NonSerialized] public Deck loadedDeck;
         [System.NonSerialized] public List<Card> deckCards;
         public List<TextMeshProUGUI> deckInfo;
@@ -23,24 +23,11 @@ namespace Gwent.DeckBuilding
         [System.NonSerialized] public List<Deck> myDecks = new List<Deck>();
         public List<string> myPaths = new List<string>();
 
-        // The list's last entry, after the decks: a new empty deck, named first (DeckBuilder.StartNewDeck). The list is chosen
-        // by its place, not by this text
-        public static string NewDeckOption { get { return Loc.T(Loc.UI, "deck.new_empty"); } }
-
-        // What the list says when the faction has no deck (in the story, which offers no presets): nothing is chosen in it, so
-        // that picking the new deck is a change of the list's value, the only thing the dropdown tells (issue #35)
-        private TextMeshProUGUI noDeckText;
+        private DeckTile tile;
+        public DeckTile Tile { get { return tile != null ? tile : tile = DeckTile.On(deckTile, deckBuilder); } }
 
         private async UniTaskVoid Start()
         {
-            // Long names ("Siege Engines of Temeria (preset)") shrink to fit rather than lose their end
-            foreach (TMP_Text text in new[] { deckPicker.captionText, deckPicker.itemText })
-                if (text != null)
-                {
-                    text.enableAutoSizing = true;
-                    text.fontSizeMax = text.fontSize;
-                    text.fontSizeMin = 14;
-                }
             // DeckBuilder loads everything in Awake; this only guards against a disabled controller
             if (!deckBuilder.IsReady)
                 await UniTask.WaitUntil(() => deckBuilder.IsReady, cancellationToken: destroyCancellationToken);
@@ -60,27 +47,16 @@ namespace Gwent.DeckBuilding
             UIUpdateLeader();
         }
 
-        // Load Decks in the DropDown and show the first one.
+        // Reads the decks of the faction shown (the player's, then the presets) and shows the first one.
         // select_for_battle: the shown deck becomes the battle deck (if valid). False when another deck gets selected right after.
         public void LoadDecks(bool select_for_battle = true)
         {
             deckBuilder.StopNaming(); // another deck, another faction: the name being typed goes
-            // Clear Dropdown
-            deckPicker.ClearOptions();
-
-            List<TMP_Dropdown.OptionData> decks_list_drop = new List<TMP_Dropdown.OptionData>();
-            // The player's decks, then the faction's presets (the AI's decks: not in the story, whose decks hold the cards
-            // owned)
-            List<string> deck_paths_list = new List<string>(deckBuilder.DeckPathsOf(deckBuilder.my_deck.Faction));
-            if (!DeckContext.InStory)
-                deck_paths_list.AddRange(OpponentDecks.PresetPaths(deckBuilder.my_deck.Faction));
-
             myDecks.Clear();
             myPaths.Clear();
 
-            // Add decks to options and to global deck list (unreadable files are skipped)
             int skipped = 0;
-            foreach (string path in deck_paths_list)
+            foreach (string path in PathsOf(deckBuilder, deckBuilder.my_deck.Faction)) // unreadable files are skipped
             {
                 Deck auxdeck = deckBuilder.LoadDeckFromPath(path);
                 if (auxdeck == null)
@@ -90,12 +66,7 @@ namespace Gwent.DeckBuilding
                 }
                 myDecks.Add(auxdeck);
                 myPaths.Add(path);
-                decks_list_drop.Add(new TMP_Dropdown.OptionData(OpponentDecks.IsPreset(path) ? auxdeck.Name + " " + Loc.T(Loc.UI, "deck.preset_tag") : auxdeck.Name));
             }
-            decks_list_drop.Add(new TMP_Dropdown.OptionData(NewDeckOption));
-            NoDeckText().text = Loc.T(Loc.UI, "deck.none");
-            deckPicker.AddOptions(decks_list_drop);
-            deckPicker.SetValueWithoutNotify(myDecks.Count > 0 ? 0 : -1);
             if (skipped > 0)
                 UIOverlay.Toast(Loc.T(Loc.UI, "deck.skipped", skipped));
 
@@ -110,51 +81,24 @@ namespace Gwent.DeckBuilding
             InitializeDeck();
         }
 
+        // The player's decks of a faction, then its presets (the AI's decks: not in the story, whose decks hold the cards owned)
+        public static List<string> PathsOf(DeckBuilder builder, Faction faction)
+        {
+            List<string> paths = new List<string>(builder.DeckPathsOf(faction));
+            if (!DeckContext.InStory)
+                paths.AddRange(OpponentDecks.PresetPaths(faction));
+            return paths;
+        }
 
-        // Selects a deck of the dropdown by file path (after adding/renaming/deleting)
-        public void SelectDeckPath(string path)
+        // Shows a deck of the faction's by its file's path; false when it has none there
+        public bool SelectDeckPath(string path, bool select_for_battle = true)
         {
             int index = myPaths.FindIndex(p => DeckStorage.SamePath(p, path));
             if (index < 0)
-                return;
-            deckPicker.SetValueWithoutNotify(index);
-            deckCollection.OnDeckChange(myDecks[index], myPaths[index]);
+                return false;
+            deckCollection.OnDeckChange(myDecks[index], myPaths[index], select_for_battle);
             InitializeDeck();
-        }
-
-        public void OnOptionChanged(int index)
-        {
-            if (index == myDecks.Count)
-            {
-                // A new empty deck: its name first, the list back on the deck shown meanwhile
-                int shown = myPaths.FindIndex(p => DeckStorage.SamePath(p, deckBuilder.currentDeckPath));
-                deckPicker.SetValueWithoutNotify(myDecks.Count > 0 ? Mathf.Max(0, shown) : -1);
-                deckBuilder.StartNewDeck();
-                return;
-            }
-            if (index < 0 || index >= myDecks.Count || index >= myPaths.Count)
-                return;
-
-            GameAudio.PlaySfx("deck_select");
-            deckCollection.OnDeckChange(myDecks[index], myPaths[index]);
-            InitializeDeck();
-        }
-
-        // The list's placeholder (shown while nothing is chosen in it, the value -1): made once, from the caption, dimmer
-        private TextMeshProUGUI NoDeckText()
-        {
-            if (noDeckText != null)
-                return noDeckText;
-            TMP_Text caption = deckPicker.captionText;
-            noDeckText = (TextMeshProUGUI)Instantiate(caption, caption.transform.parent);
-            noDeckText.name = "NoDeck";
-            noDeckText.color = new Color(caption.color.r, caption.color.g, caption.color.b, caption.color.a * 0.6f);
-            noDeckText.raycastTarget = false;
-            noDeckText.enableAutoSizing = true; // as the caption's (Start), which may not have run yet
-            noDeckText.fontSizeMax = caption.fontSize;
-            noDeckText.fontSizeMin = 14;
-            deckPicker.placeholder = noDeckText;
-            return noDeckText;
+            return true;
         }
 
         // Sets the leader stats and ui

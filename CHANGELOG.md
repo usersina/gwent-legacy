@@ -4,6 +4,20 @@ Every push to `main` is a release: it replaces the one GitHub release, `latest`,
 notes. A push to `main` is only released when this file has a new section since the last release: add one, headed by the
 date, before pushing.
 
+## 2026-12-25 (2)
+
+Your decks in a library, and deck codes to share them.
+
+### Deck builder
+
+- The deck list is now a tile with your deck's name and how it stands: "Used in battle", "Ready", or what it still needs. Click it
+  for the **deck library**: each faction's decks as tiles, yours first and then the presets (#21).
+- **New deck** in the library makes an empty deck and lets you name it at once.
+- The "…" of a deck renames, **duplicates**, shares or deletes it, without opening it. Presets can be duplicated and shared too.
+- **Deck codes**: "Copy deck code" gives a short text to send to a friend or to your phone; "Paste a code" shows the deck, then
+  adds it to yours. Cards the deck can't hold are left out; in the story, so are the cards you don't own.
+- The Russian "Show neutrals" no longer runs over its box.
+
 ## 2026-12-25
 
 The deck builder sorts and searches its cards.

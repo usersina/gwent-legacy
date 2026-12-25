@@ -487,14 +487,14 @@ namespace Gwent.DeckBuilding
             // Related to Deck Cards
             if (transform.CompareTag("Player"))
             {
-                // Start from a new empty deck of that faction (the loaded deck object is shared with the dropdown list)
+                // Start from a new empty deck of that faction (the loaded deck object is shared with the deck list)
                 deckBuilder.my_deck = new Deck { Faction = faction, Name = DeckRules.EmptyDeckName };
 
                 // Change the leader to the default of each faction (in the story, the first one owned)
                 deckBuilder.my_deck.Leader = DeckRules.DefaultLeader(faction, deckBuilder.Db, DeckContext.Supply);
 
-                // Load the new decklists and get the first deck if not empty
-                deckSummary.LoadDecks();
+                // Load the new decklists and get the deck asked for, or the first one if not empty
+                deckBuilder.ShowFactionDecks();
             }
         }
 

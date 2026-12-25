@@ -311,6 +311,47 @@ namespace Gwent.UI
             return button;
         }
 
+        // A line to type in, dark in a gold outline; left and right: the room kept for an icon and a button in it. Made asleep
+        // (the caller places it, and wakes it with SetActive)
+        public static TMP_InputField InputField(Transform parent, string name, string hint, float font_size, float left = 20, float right = 20)
+        {
+            UITheme theme = Theme;
+            RectTransform box = Rect(name, parent);
+            box.gameObject.SetActive(false); // set up before it wakes
+            Image fill = box.gameObject.AddComponent<Image>();
+            fill.sprite = theme.panelSprite;
+            fill.type = Image.Type.Sliced;
+            fill.color = new Color(0.04f, 0.03f, 0.02f, 0.85f);
+            NewImage(box, "Outline", theme.panelOutline, theme.gold).rectTransform.Stretch();
+            RectTransform area = Rect("Text Area", box).Stretch(left, right, 4, 4);
+            area.gameObject.AddComponent<RectMask2D>();
+            TextMeshProUGUI placeholder = Text(area, hint, TextStyle.Body, TextAlignmentOptions.MidlineLeft);
+            placeholder.color = theme.textMuted;
+            TextMeshProUGUI text = Text(area, "", TextStyle.Body, TextAlignmentOptions.MidlineLeft);
+            text.color = theme.textBright;
+            text.richText = false;
+            placeholder.fontSize = text.fontSize = font_size;
+            placeholder.rectTransform.Stretch();
+            text.rectTransform.Stretch();
+
+            TMP_InputField field = box.gameObject.AddComponent<TMP_InputField>();
+            field.textViewport = area;
+            field.textComponent = text;
+            field.placeholder = placeholder;
+            field.fontAsset = text.font;
+            field.pointSize = font_size;
+            field.richText = false;
+            field.lineType = TMP_InputField.LineType.SingleLine;
+            field.customCaretColor = true;
+            field.caretColor = theme.goldBright;
+            field.caretWidth = 2;
+            field.selectionColor = UITheme.WithAlpha(theme.gold, 0.35f);
+            field.navigation = new Navigation { mode = Navigation.Mode.None };
+            field.shouldHideMobileInput = false;
+            field.shouldHideSoftKeyboard = false;
+            return field;
+        }
+
         // A key's name in a small ringed cap ("1", "Space"), as the keys' hints show (no "[Space]"): as wide as its name,
         // gold, or the colour given (dark on a gold button)
         public static RectTransform KeyCap(Transform parent, string key, float height = 28, Color? color = null)

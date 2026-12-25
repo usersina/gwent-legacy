@@ -58,6 +58,17 @@ namespace Gwent.Rules
             return Validate(deck, db).Count == 0;
         }
 
+        // What a deck still lacks or has too much of, to be told in a few words: the units missing, the special cards over
+        public static int UnitsMissing(Deck deck, CardDatabase db)
+        {
+            return Math.Max(0, MinUnits - deck.Cards.Count(id => db.Contains(id) && db.Get(id).IsUnit));
+        }
+
+        public static int SpecialsOver(Deck deck, CardDatabase db)
+        {
+            return Math.Max(0, deck.Cards.Count(id => db.Contains(id) && db.Get(id).IsSpecial) - MaxSpecials);
+        }
+
         // Whether a card can go in a deck of the faction: its own units, the neutral ones and the special cards, but
         // Mardroeme, a special card, only in Skellige's
         public static bool Fits(Card card, Faction faction)

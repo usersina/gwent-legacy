@@ -49,7 +49,7 @@ picker's keys (and the question its × asks), a discard pile opened in the carou
 
 Then the deck builder opens on a test deck it made: real clicks add and remove cards (the counts follow, a hero already in the deck
 is no longer offered, an 11th special is refused), go through the weather and specials tabs, change the leader, switch factions and
-pick the deck in the dropdown, and its API is checked (presets: picked, never renamed, deleted or changed, an edit saved as a copy;
+use the deck library, and its API is checked (presets: picked, never renamed, deleted or changed, an edit saved as a copy;
 renaming, deleting decks, invalid and corrupt files). Last, the main menu: its settings and How to play, then **Play**, the opponent
 picker and a battle with the deck chosen in the builder, the fallback to the default deck when the battle deck is invalid, and a
 preset as the battle deck.

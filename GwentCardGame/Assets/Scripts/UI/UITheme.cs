@@ -29,6 +29,7 @@ namespace Gwent.UI
         public Color textSecondary = new Color32(0xB9, 0xAD, 0x95, 0xFF);
         public Color textMuted = new Color32(0x8F, 0x82, 0x6C, 0xFF);
         public Color danger = new Color32(0xC9, 0x5E, 0x4E, 0xFF);
+        public Color ready = new Color32(0x9C, 0xC2, 0x6A, 0xFF); // a deck that can go into battle
 
         [Header("Sprites")]
         public Sprite panelSprite;

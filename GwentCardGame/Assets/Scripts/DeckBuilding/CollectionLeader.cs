@@ -26,7 +26,7 @@ namespace Gwent.DeckBuilding
             if (deckBuilder.my_deck.Name == Gwent.Rules.DeckRules.EmptyDeckName)
             {
                 GameAudio.PlaySfx("invalid");
-                UIOverlay.Toast(Loc.T(Loc.UI, "deck.make_first", DeckSummary.NewDeckOption));
+                UIOverlay.Toast(Loc.T(Loc.UI, "deck.make_first"));
                 return;
             }
             LeaderChoice.Open(deckBuilder);

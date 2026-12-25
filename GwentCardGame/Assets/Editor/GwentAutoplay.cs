@@ -774,7 +774,7 @@ namespace Gwent.EditorTools
                 SceneManager.LoadScene(SceneNames.Menu);
             }
 
-            // The builder opened on the battle deck's faction: its header panel and perk, both card lists, the dropdown
+            // The builder opened on the battle deck's faction: its header panel and perk, both card lists, the tile
             // and the status line
             private void CheckBuilderOpensOnDeck(DeckBuilder dc)
             {
@@ -784,8 +784,8 @@ namespace Gwent.EditorTools
                     && dc.deckCollection.header.CurrentPanel == Array.IndexOf(CardGrid.HeaderFactions, Faction.Monsters)
                     && dc.deckCollection.factionPerk.text == Faction.Monsters.Ability(),
                     "... on its faction: the header, its ability, the deck's cards and the collection (" + dc.deckCollection.faction + ", panel " + dc.deckCollection.header.CurrentPanel + ")");
-                TMP_Dropdown picker = dc.deckSummary.deckPicker;
-                Check(picker.options.Count > picker.value && picker.options[picker.value].text == testDeckName, "the deck dropdown shows the deck");
+                Check(dc.deckSummary.Tile.NameShown == testDeckName && dc.deckSummary.Tile.StateShown == "Used in battle",
+                    "the deck's tile shows the deck, used in battle (" + dc.deckSummary.Tile.NameShown + ", " + dc.deckSummary.Tile.StateShown + ")");
                 Check(dc.BattleDeckStatus == "Battle deck: " + testDeckName, "the status line names the battle deck (\"" + dc.BattleDeckStatus + "\")");
             }
 
@@ -1038,21 +1038,42 @@ namespace Gwent.EditorTools
                         owned.SearchField.text = by_name.First(card => card.IsUnit).LocalName();
                         storySearched = true;
                         return;
-                    case 8: // that faction: no deck, and "+ New empty deck" opens the name field
+                    case 8: // that faction: no deck; the library makes one (issue #35), and takes a code for the cards owned
                         DeckBuilder empty = DeckBuilder.Instance;
                         if (empty.deckCollection.header.CurrentPanel != emptyFaction || empty.deckSummary.myDecks.Count > 0)
                             return;
-                        TMP_Dropdown list = empty.deckSummary.deckPicker;
-                        Check(list.value == -1 && list.options.Count == 1 && list.placeholder != null && list.placeholder.enabled,
-                            "a faction with no deck: the list says so, nothing chosen in it (value " + list.value + ")", "story");
-                        list.value = list.options.Count - 1; // as the list's entry picked
-                        Check(empty.Naming, "... and its \"+ New empty deck\" opens the name field (issue #35)", "story");
-                        empty.StopNaming();
-                        Check(!empty.Naming && list.value == -1, "... the name field closed, the list says so again", "story");
+                        CheckStoryLibrary(empty, story);
                         storyPhase = false;
                         Finish();
                         return;
                 }
+            }
+
+            private void CheckStoryLibrary(DeckBuilder builder, StoryProgress story)
+            {
+                Faction faction = builder.my_deck.Faction;
+                Check(!builder.HasDeck && builder.deckSummary.Tile.NameShown == "No decks yet", "a faction with no deck: the tile says so", "story");
+                DeckLibrary.Open(builder);
+                Check(DeckLibrary.Current != null && DeckLibrary.Current.Faction == faction && DeckLibrary.Current.Entries.Count == 0
+                    && DeckLibrary.Current.Crests.Count == CardGrid.HeaderFactions.Length, "... and so does the library: no deck, no preset, the factions owned", "story");
+                DeckLibrary.Current.NewButton.onClick.Invoke();
+                Check(builder.HasDeck && builder.Naming && builder.my_deck.Faction == faction && builder.my_deck.Cards.Count == 0 && story.Copies(builder.Db.Get(builder.my_deck.Leader)) > 0,
+                    "... and its \"New deck\" makes one, shown and ready to be named (issue #35)", "story");
+                builder.StopNaming();
+                builder.ConfirmDelete(builder.currentDeckPath);
+                Check(!builder.HasDeck, "... deleted, the faction has none again", "story");
+
+                // A preset's code: only the cards owned, and a leader owned
+                Faction starter = Faction.NorthernRealms;
+                Deck shared = DeckCode.Read(DeckCode.Write(DeckStorage.Load(OpponentDecks.PresetPaths(starter)[0])), out DeckCode.Problem problem);
+                int whole = shared.Cards.Count, left_out = DeckCode.Fit(shared, builder.Db, DeckContext.Supply);
+                string path = builder.AddShared(shared);
+                Deck added = path != null ? DeckStorage.Load(path) : null;
+                Check(problem == DeckCode.Problem.None && added != null && left_out > 0 && added.Cards.Count == whole - left_out && path.StartsWith(DeckStorage.StoryRoot)
+                    && story.Copies(builder.Db.Get(added.Leader)) > 0 && added.Cards.GroupBy(id => id).All(card => card.Count() <= story.Copies(builder.Db.Get(card.Key))),
+                    "a deck's code gives a story deck of the cards owned only (" + left_out + " of " + whole + " left out)", "story");
+                if (path != null)
+                    builder.ConfirmDelete(path);
             }
 
             private static CardGrid StoryCollection()
@@ -1134,12 +1155,12 @@ namespace Gwent.EditorTools
                     dc.deckSummary.SelectDeckPath(preset);
                     Check(dc.currentDeckPath == preset && PlayerPrefs.GetString("playerDeckPath", "") == preset && dc.BattleDeckStatus.Contains(original.Name + " (preset)"),
                         "a preset picked in the builder is the battle deck (\"" + dc.BattleDeckStatus + "\")");
-                    // The pencil: the list gives way to the name field, offering a copy's name; the cross leaves it all as it was
+                    // The pencil: the tile gives way to the name field, offering a copy's name; the cross leaves it all as it was
                     dc.RenameDeck(input);
-                    Check(dc.Naming && input.gameObject.activeInHierarchy && !dc.deckSummary.deckPicker.gameObject.activeInHierarchy
-                        && input.text.StartsWith(original.Name + " (copy"), "the pencil opens the name field over the list, offering a copy's name (\"" + input.text + "\")");
+                    Check(dc.Naming && input.gameObject.activeInHierarchy && !dc.deckSummary.deckTile.gameObject.activeInHierarchy
+                        && input.text.StartsWith(original.Name + " (copy"), "the pencil opens the name field over the tile, offering a copy's name (\"" + input.text + "\")");
                     dc.DeleteDeck();
-                    Check(!dc.Naming && dc.deckSummary.deckPicker.gameObject.activeInHierarchy && dc.currentDeckPath == preset && deck_count() == before
+                    Check(!dc.Naming && dc.deckSummary.deckTile.gameObject.activeInHierarchy && dc.currentDeckPath == preset && deck_count() == before
                         && GameObject.Find("ConfirmDialog") == null, "the cross closes the name field, nothing named, nothing deleted");
                     Check(dc.NameDeck(tag + " Preset") && !OpponentDecks.IsPreset(dc.currentDeckPath) && dc.my_deck.Name == tag + " Preset"
                         && dc.my_deck.Cards.Count == original.Cards.Count && deck_count() == before + 1 && DeckStorage.Load(preset).Name == original.Name,
@@ -1161,21 +1182,39 @@ namespace Gwent.EditorTools
                     before = deck_count();
                 }
 
-                // The list's last entry: a new empty deck, named first (the cross leaves it unmade)
-                dc.deckSummary.OnOptionChanged(dc.deckSummary.myDecks.Count);
-                Check(dc.Naming && input.gameObject.activeInHierarchy && input.text.StartsWith("New deck"),
-                    "the list's \"" + DeckSummary.NewDeckOption + "\" opens the name field, offering \"" + input.text + "\"");
-                dc.DeleteDeck();
-                Check(!dc.Naming && deck_count() == before && GameObject.Find("ConfirmDialog") == null, "the cross leaves no new deck");
-                dc.deckSummary.OnOptionChanged(dc.deckSummary.myDecks.Count);
+                // A new empty deck, shown and named at once
+                string made_path = dc.NewDeck(faction);
+                created.Add(made_path);
+                dc.ShowDeck(made_path, faction, true);
+                Check(dc.Naming && input.gameObject.activeInHierarchy && input.text.StartsWith("New deck") && dc.currentDeckPath == made_path && deck_count() == before + 1,
+                    "a new deck shows, its name's field open (\"" + input.text + "\")");
                 input.text = tag + " Empty";
                 dc.RenameDeck(input); // the check
                 string empty = DeckStorage.PathFor(faction, DeckRules.ToFileName(tag + " Empty"));
                 created.Add(empty);
                 Deck made = DeckStorage.Load(empty);
                 Check(!dc.Naming && made != null && made.Cards.Count == 0 && made.Name == tag + " Empty" && dc.currentDeckPath == empty && deck_count() == before + 1,
-                    "naming the new deck makes it, with no cards, and shows it");
+                    "naming it renames it, and shows it");
                 dc.ConfirmDelete(empty);
+
+                // Another deck than the one shown: copied, renamed and deleted, the one shown staying; a shared one added
+                dc.deckSummary.SelectDeckPath(first_preset);
+                string battle = DeckStorage.BattleDeckPath;
+                string twin = dc.Duplicate(first_preset);
+                created.Add(twin);
+                Check(twin != null && dc.currentDeckPath == first_preset && DeckStorage.Load(twin).Cards.SequenceEqual(DeckStorage.Load(first_preset).Cards), "a deck duplicated: the same cards, the deck shown stays");
+                Check(dc.Rename(twin, tag + " Twin") && !File.Exists(twin) && dc.currentDeckPath == first_preset, "a deck not shown is renamed, the deck shown stays");
+                twin = DeckStorage.PathFor(faction, DeckRules.ToFileName(tag + " Twin"));
+                created.Add(twin);
+                Deck shared = DeckCode.Read(DeckCode.Write(DeckStorage.Load(twin)), out DeckCode.Problem problem);
+                string added = shared != null ? dc.AddShared(shared) : null;
+                created.Add(added);
+                Check(problem == DeckCode.Problem.None && added != null && DeckStorage.Load(added).Name == tag + " Twin (copy)"
+                    && DeckStorage.Load(added).Cards.OrderBy(id => id).SequenceEqual(DeckStorage.Load(twin).Cards.OrderBy(id => id)) && DeckStorage.Load(added).Leader == DeckStorage.Load(twin).Leader,
+                    "a deck's code gives the same deck back, under a free name");
+                dc.ConfirmDelete(twin);
+                dc.ConfirmDelete(added);
+                Check(deck_count() == before && dc.currentDeckPath == first_preset && DeckStorage.BattleDeckPath == battle, "decks not shown are deleted, the deck shown and the battle deck stay");
 
                 // A new deck: a preset named, its spaces tidied
                 from_preset("  " + tag + "  Deck ");
@@ -2179,20 +2218,15 @@ namespace Gwent.EditorTools
                 Click(12.1, () => ScreenPoint(dc.deckCollection.header.nextButton.transform));
                 At(13.4, () => check(ShowsFaction(dc, browse, Faction.Monsters), "the right arrow switches back"));
 
-                // The deck dropdown
-                Click(13.7, () => ScreenPoint(dc.deckSummary.deckPicker.transform));
-                Click(14.3, () =>
-                {
-                    GameObject list = GameObject.Find("Dropdown List");
-                    string wanted = DeckStorage.Load(deck_path).Name;
-                    Toggle item = list != null ? list.GetComponentsInChildren<Toggle>().FirstOrDefault(t => t.name.EndsWith(": " + wanted)) : null;
-                    check(item != null, "the deck dropdown lists the test deck");
-                    return item != null ? ScreenPoint(item.transform) : Vector2.zero;
-                });
+                // The deck library, from the tile: another faction's decks, then the test deck picked
+                Click(13.6, () => ScreenPoint(dc.deckSummary.Tile.Button.transform));
+                At(14.0, () => check(DeckLibrary.Current != null && DeckLibrary.Current.Faction == Faction.Monsters && InLibrary(deck_path) != null
+                    && DeckLibrary.Current.Entries.Any(entry => OpponentDecks.IsPreset(entry.Path)), "a click on the deck's tile opens the library: the faction's decks and presets"));
+                Click(14.3, () => InLibrary(deck_path) != null ? ScreenPoint(InLibrary(deck_path).Title.transform) : Vector2.zero);
                 At(14.9, () =>
                 {
                     string wanted = DeckStorage.Load(deck_path).Name;
-                    check(DeckStorage.SamePath(dc.currentDeckPath, deck_path) && dc.my_deck.Name == wanted, "picking the deck in the dropdown shows it");
+                    check(DeckLibrary.Current == null && DeckStorage.SamePath(dc.currentDeckPath, deck_path) && dc.my_deck.Name == wanted, "a click on a deck shows it, the library closed");
                     check(DeckStorage.SamePath(PlayerPrefs.GetString("playerDeckPath", ""), deck_path) && dc.BattleDeckStatus == "Battle deck: " + wanted,
                         "the valid deck picked becomes the battle deck, as the status line says (\"" + dc.BattleDeckStatus + "\")");
                     before = count();
@@ -2220,6 +2254,99 @@ namespace Gwent.EditorTools
                 At(19.7, () => check(count() == before && (scroll.content.rect.height <= ((RectTransform)scroll.transform).rect.height + 1 || scroll.verticalNormalizedPosition != scrolled),
                     "a drag up the collection scrolls it and adds nothing (" + scrolled.ToString("0.00") + " to " + scroll.verticalNormalizedPosition.ToString("0.00") + ")"));
                 SortAndSearch(dc, browse, 20.0);
+                Library(dc, deck_path, 28.2);
+            }
+
+            private static DeckLibrary.Entry InLibrary(string path)
+            {
+                return DeckLibrary.Current != null ? DeckLibrary.Current.Entries.FirstOrDefault(entry => DeckStorage.SamePath(entry.Path, path)) : null;
+            }
+
+            private static Vector2 MenuEntry(int from_last)
+            {
+                return DropMenu.Current != null ? ScreenPoint(DropMenu.Current.Entries[DropMenu.Current.Entries.Count - 1 - from_last].transform) : Vector2.zero;
+            }
+
+            // The library's own: a deck's menu (duplicate, rename, share, delete), Escape a step at a time, a code pasted, and a
+            // deck of another faction shown
+            private void Library(DeckBuilder dc, string deck_path, double t)
+            {
+                string copy = null, renamed = null, added = null, other = null;
+                string clipboard = GUIUtility.systemCopyBuffer;
+                Click(t, () => ScreenPoint(dc.deckSummary.Tile.Button.transform));
+                Click(t + 0.5, () => InLibrary(deck_path) != null ? ScreenPoint(InLibrary(deck_path).More.transform) : Vector2.zero);
+                At(t + 0.9, () => check(DropMenu.Current != null && DropMenu.Current.Entries.Count == 4 && DeckLibrary.Current != null, "a deck's \"...\" opens its menu"));
+                Key(t + 1.0, UnityEngine.InputSystem.Key.Escape);
+                At(t + 1.4, () => check(DropMenu.Current == null && DeckLibrary.Current != null, "Escape closes the menu, and the library stays"));
+                Click(t + 1.6, () => InLibrary(deck_path) != null ? ScreenPoint(InLibrary(deck_path).More.transform) : Vector2.zero);
+                Click(t + 2.0, () => MenuEntry(2));
+                At(t + 2.5, () =>
+                {
+                    copy = DeckStorage.DeckPaths(Faction.Monsters).FirstOrDefault(p => DeckStorage.Load(p) != null && DeckStorage.Load(p).Name == DeckRules.CopyName(DeckStorage.Load(deck_path).Name, 1));
+                    check(copy != null && InLibrary(copy) != null && DeckStorage.SamePath(dc.currentDeckPath, deck_path), "\"Duplicate\" adds its copy to the library, the deck shown stays");
+                });
+                Click(t + 2.8, () => copy != null && InLibrary(copy) != null ? ScreenPoint(InLibrary(copy).More.transform) : Vector2.zero);
+                Click(t + 3.2, () => MenuEntry(3));
+                At(t + 3.6, () => check(DeckLibrary.Current != null && DeckLibrary.Current.NameField != null && DeckLibrary.Current.NameField.isFocused, "\"Rename\" opens the name on its tile"));
+                Key(t + 3.7, UnityEngine.InputSystem.Key.Escape);
+                At(t + 4.1, () => check(DeckLibrary.Current != null && DeckLibrary.Current.NameField == null && copy != null && File.Exists(copy), "Escape leaves the name, and the library stays"));
+                Click(t + 4.3, () => copy != null && InLibrary(copy) != null ? ScreenPoint(InLibrary(copy).More.transform) : Vector2.zero);
+                Click(t + 4.7, () => MenuEntry(3));
+                At(t + 5.1, () =>
+                {
+                    if (DeckLibrary.Current != null && DeckLibrary.Current.NameField != null)
+                        DeckLibrary.Current.NameField.text = "Autoplay library";
+                });
+                Key(t + 5.2, UnityEngine.InputSystem.Key.Enter);
+                At(t + 5.7, () =>
+                {
+                    renamed = DeckStorage.PathFor(Faction.Monsters, "autoplay_library");
+                    check(File.Exists(renamed) && copy != null && !File.Exists(copy) && InLibrary(renamed) != null && DeckLibrary.Current.NameField == null, "Enter keeps the name typed");
+                });
+                Click(t + 5.9, () => InLibrary(renamed) != null ? ScreenPoint(InLibrary(renamed).More.transform) : Vector2.zero);
+                Click(t + 6.3, () => MenuEntry(1));
+                At(t + 6.7, () => check(DropMenu.Current == null && renamed != null && GUIUtility.systemCopyBuffer == DeckCode.Write(DeckStorage.Load(renamed)), "\"Copy deck code\" puts the deck's code on the clipboard"));
+                Click(t + 6.9, () => DeckLibrary.Current != null ? ScreenPoint(DeckLibrary.Current.PasteButton.transform) : Vector2.zero);
+                At(t + 7.4, () => check(DeckCodeBox.Current != null && DeckCodeBox.Current.Deck != null && DeckCodeBox.Current.Deck.Name == "Autoplay library" && DeckCodeBox.Current.AddButton.interactable,
+                    "\"Paste a code\" finds the code on the clipboard, and shows its deck"));
+                At(t + 7.5, () =>
+                {
+                    if (DeckCodeBox.Current == null)
+                        return;
+                    string code = DeckCodeBox.Current.Field.text;
+                    DeckCodeBox.Current.Field.text = code.Substring(0, code.Length - 3);
+                    check(DeckCodeBox.Current.Deck == null && !DeckCodeBox.Current.AddButton.interactable && DeckCodeBox.Current.Told.Contains("incomplete"), "a code cut short is refused, and says why");
+                    DeckCodeBox.Current.Field.text = code;
+                });
+                Click(t + 7.8, () => DeckCodeBox.Current != null ? ScreenPoint(DeckCodeBox.Current.AddButton.transform) : Vector2.zero);
+                At(t + 8.5, () =>
+                {
+                    added = dc.currentDeckPath;
+                    check(DeckCodeBox.Current == null && DeckLibrary.Current == null && dc.my_deck.Name == "Autoplay library (copy)" && dc.my_deck.Cards.Count == DeckStorage.Load(deck_path).Cards.Count,
+                        "\"Add to your decks\" adds the deck and shows it (" + dc.my_deck.Name + ")");
+                    foreach (string path in new[] { renamed, added })
+                        if (path != null && !OpponentDecks.IsPreset(path) && !DeckStorage.SamePath(path, deck_path))
+                            dc.ConfirmDelete(path);
+                    GUIUtility.systemCopyBuffer = clipboard;
+                });
+                Click(t + 8.8, () => ScreenPoint(dc.deckSummary.Tile.Button.transform));
+                Click(t + 9.3, () => DeckLibrary.Current != null ? ScreenPoint(DeckLibrary.Current.Crests[Array.IndexOf(CardGrid.HeaderFactions, Faction.Skellige)].transform) : Vector2.zero);
+                At(t + 9.7, () =>
+                {
+                    other = DeckLibrary.Current != null && DeckLibrary.Current.Entries.Count > 0 ? DeckLibrary.Current.Entries.Last().Path : null;
+                    check(other != null && DeckLibrary.Current.Faction == Faction.Skellige && dc.my_deck.Faction == Faction.Monsters, "a crest lists its faction's decks, the builder staying as it is");
+                });
+                Click(t + 9.9, () => InLibrary(other) != null ? ScreenPoint(InLibrary(other).Title.transform) : Vector2.zero);
+                At(t + 11.6, () => check(DeckLibrary.Current == null && other != null && dc.currentDeckPath == other && dc.my_deck.Faction == Faction.Skellige && dc.deckCollection.faction == Faction.Skellige,
+                    "a deck of another faction picked: the builder goes to its faction and shows it"));
+                Click(t + 11.8, () => ScreenPoint(dc.deckSummary.Tile.Button.transform));
+                Key(t + 12.3, UnityEngine.InputSystem.Key.Escape);
+                At(t + 12.8, () =>
+                {
+                    check(DeckLibrary.Current == null && DeckBuilder.Instance != null && !LoadingScreen.Showing, "Escape closes the library, and the deck builder stays");
+                    dc.ShowDeck(deck_path, Faction.Monsters);
+                });
+                At(t + 14.2, () => check(DeckStorage.SamePath(dc.currentDeckPath, deck_path), "back on the test deck"));
             }
 
             // The line over the collection opens its orders, one of them sorts it (and not the deck) and is kept; Escape and a

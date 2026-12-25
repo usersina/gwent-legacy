@@ -1694,8 +1694,8 @@ MonoBehaviour:
     m_Localized: Choose a deck first
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370547
-    m_Localized: Name your new deck
+  - m_Id: 17313713769627649
+    m_Localized: Your decks
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370548
@@ -1741,7 +1741,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370558
-    m_Localized: 'Too many copies of this preset: delete some first'
+    m_Localized: 'Too many decks of this name: delete some first'
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370559
@@ -1774,16 +1774,16 @@ MonoBehaviour:
     m_Localized: 'A preset: changing or naming it makes your own copy'
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370566
-    m_Localized: + New empty deck
+  - m_Id: 17313713769627648
+    m_Localized: 'Your decks: choose, make, copy or share one'
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370567
     m_Localized: '{0} deck file(s) could not be read and were skipped'
     m_Metadata:
       m_Items: []
-  - m_Id: 15369981370568
-    m_Localized: 'Create a deck first: type its name, then press +'
+  - m_Id: 17313713308254208
+    m_Localized: Decks
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370569
@@ -1811,7 +1811,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370575
-    m_Localized: 'Make a deck first: "{0}", at the end of the deck list'
+    m_Localized: 'Make a deck first: open "Decks", under your leader'
     m_Metadata:
       m_Items: []
   - m_Id: 15369981370576
@@ -2372,6 +2372,134 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17274967418421248
     m_Localized: Cards in Deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627650
+    m_Localized: Click to make one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627651
+    m_Localized: New deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627652
+    m_Localized: Paste a code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627653
+    m_Localized: Preset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627654
+    m_Localized: 'Presets: edit one to make your own copy'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627655
+    m_Localized: 'Cards: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627656
+    m_Localized: Used in battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627657
+    m_Localized: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627658
+    m_Localized: Needs 1 more unit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627659
+    m_Localized: Needs {0} more units
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627660
+    m_Localized: 'Special cards over the limit: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627661
+    m_Localized: Rename, copy, share or delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627662
+    m_Localized: Rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627663
+    m_Localized: Duplicate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627664
+    m_Localized: Copy deck code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627665
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627666
+    m_Localized: Copied as "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627667
+    m_Localized: 'The code of "{0}" is copied. To add the deck elsewhere: Decks > {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627668
+    m_Localized: 'Copy this deck code:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627669
+    m_Localized: 'Paste a deck code here:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627670
+    m_Localized: GL1-...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627671
+    m_Localized: Paste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627672
+    m_Localized: Add to your decks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627673
+    m_Localized: A deck code starts with GL1-. To share a deck of yours, open its menu in the library and choose "Copy deck code".
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627674
+    m_Localized: There is no deck code in this text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627675
+    m_Localized: 'This code is incomplete or mistyped: copy it again, whole'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627676
+    m_Localized: 'This code comes from a newer version of the game: update to use it'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627677
+    m_Localized: 'A deck of {0}: you own no leader of that faction yet'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627678
+    m_Localized: 'Left out, not allowed in this deck: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627679
+    m_Localized: 'Left out, cards you do not own: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627680
+    m_Localized: 'Its leader is replaced: it cannot lead this deck'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17313713769627681
+    m_Localized: 'Its leader is replaced: you do not own it'
     m_Metadata:
       m_Items: []
   references:
