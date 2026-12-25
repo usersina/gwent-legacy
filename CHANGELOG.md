@@ -4,6 +4,23 @@ Every push to `main` is a release: it replaces the one GitHub release, `latest`,
 notes. A push to `main` is only released when this file has a new section since the last release: add one, headed by the
 date, before pushing.
 
+## 2026-12-25
+
+The deck builder sorts and searches its cards.
+
+### Deck builder
+
+- Sort your deck and the collection, each its own way: the line under a list's title says how it is sorted ("All Cards,
+  strongest first") and opens the choices: strongest first, weakest first, or by name. Your choice is kept (#42). The lists
+  now start strongest first; they were weakest first before.
+- Search your deck or the collection: the magnifier beside its title. It finds names ("nekk") and abilities ("medic"), in
+  the tab you are on, and offers the matches in the other tabs when that one has none (#21).
+
+### Battle
+
+- **Settings > Game > Sort my hand** shows your hand sorted, special cards first and then from the weakest unit to the
+  strongest, once the redraw is over (#42). It is off to begin with: the hand stays as you drew it.
+
 ## 2026-12-20
 
 The game is built on Unity 6.7 LTS, the engine's long-term support release.

@@ -37,6 +37,8 @@ settings.difficulty.hard,Hard,Difícil,Высокая
 settings.difficulty.easy.caption,Your opponent plays like a beginner,Tu oponente juega como un principiante,Противник играет как новичок
 settings.difficulty.normal.caption,Your opponent saves cards for later rounds,Tu oponente guarda cartas para las rondas siguientes,Противник бережет карты на потом
 settings.difficulty.hard.caption,Your opponent thinks the battle through,Tu oponente planea toda la batalla,Противник продумывает всю битву
+settings.sorthand,Sort my hand,Ordenar mi mano,Сортировать руку
+settings.sorthand.caption,"Special cards, then weakest to strongest","Cartas especiales, luego de la más débil a la más fuerte","Специальные карты, затем от слабых к сильным"
 settings.censored,Censored artwork,Arte censurado,Цензурные иллюстрации
 settings.censored.caption,Covered versions of some cards' art,Versiones cubiertas del arte de algunas cartas,Закрытые версии иллюстраций некоторых карт
 settings.updates,Check for updates,Buscar actualizaciones,Проверять обновления
@@ -462,6 +464,16 @@ deck.tab_heroes,Heroes,Héroes,Герои
 deck.tab_weather,Weather,Clima,Погода
 deck.tab_specials,Specials,Especiales,Специальные
 deck.choose_leader,Choose your leader,Elige a tu líder,Выберите лидера
+deck.sort_line,"{0}, {1}","{0}, {1}","{0}, {1}"
+deck.sort_strongest,Strongest first,Las más fuertes primero,Сначала сильные
+deck.sort_weakest,Weakest first,Las más débiles primero,Сначала слабые
+deck.sort_name,"Name, A to Z","Nombre, de la A a la Z","По имени, от А до Я"
+deck.search_collection,Search the collection,Buscar en la colección,Поиск в коллекции
+deck.search_deck,Search the deck,Buscar en el mazo,Поиск в колоде
+deck.search_hint,Search names and abilities,Buscar nombres y habilidades,Поиск по именам и способностям
+deck.search_none_tab,"No matches in ""{0}""","Sin resultados en ""{0}""","Ничего не найдено в разделе ""{0}"""
+deck.search_none,"No card matches ""{0}""","Ninguna carta coincide con ""{0}""","Нет карт по запросу ""{0}"""
+deck.search_show_all,Show {0} in all cards,Mostrar {0} en todas las cartas,Показать во всех картах: {0}
 story.journal,Journal,Diario,Дневник
 story.collection,Collection,Colección,Коллекция
 story.travel,Travel,Viajar,Переход
@@ -560,6 +572,7 @@ deck.lbl_total_cards,Total cards in deck,Total de cartas en el mazo,Всего �
 deck.lbl_leader,Leader,Líder,Лидер
 deck.lbl_special_cards,Special Cards,Cartas especiales,Специальные карты
 deck.lbl_collection,Card Collection,Colección de cartas,Коллекция карт
+deck.lbl_deck,Cards in Deck,Cartas del mazo,Карты в колоде
 deck.lbl_show_neutrals,Show neutrals,Mostrar neutrales,Показать нейтральные
 battle.passed_label,Passed,Pasó,Пас
 battle.press_to_pass,Press to pass,Presiona para pasar,"Нажмите, чтобы спасовать"

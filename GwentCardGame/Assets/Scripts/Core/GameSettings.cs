@@ -25,6 +25,9 @@ namespace Gwent.Core
         private const string CensoredArtKey = "censoredArt";
         private const string CheckForUpdatesKey = "checkForUpdates";
         private const string ParticleDensityKey = "particleDensity";
+        private const string SortHandKey = "sortHand";
+        private const string DeckOrderKey = "deckOrder";
+        private const string CollectionOrderKey = "collectionOrder";
 
         // Frame rate choices: VSync follows the screen, 0 is unlimited (desktop); phones have no VSync choice
         public const int VSync = -1;
@@ -240,6 +243,40 @@ namespace Gwent.Core
             set { SetInt(CensoredArtKey, value ? 1 : 0); }
         }
 
+        // The hand shown special cards first, then from the weakest unit to the strongest, instead of as it was drawn
+        // (BoardView: only what is shown, the match keeps the hand as drawn): off unless turned on
+        public static bool SortHand
+        {
+            get { return PlayerPrefs.GetInt(SortHandKey, 0) == 1; }
+            set { SetInt(SortHandKey, value ? 1 : 0); }
+        }
+
+        // How the deck builder sorts its deck's cards and its collection: chosen over each list, not in the settings (so the
+        // settings' reset leaves them), and kept at once
+        public static CardSortOrder DeckOrder
+        {
+            get { return OrderOf(DeckOrderKey); }
+            set { SetOrder(DeckOrderKey, value); }
+        }
+
+        public static CardSortOrder CollectionOrder
+        {
+            get { return OrderOf(CollectionOrderKey); }
+            set { SetOrder(CollectionOrderKey, value); }
+        }
+
+        private static CardSortOrder OrderOf(string key)
+        {
+            int order = PlayerPrefs.GetInt(key, (int)CardSortOrder.StrongestFirst);
+            return Enum.IsDefined(typeof(CardSortOrder), order) ? (CardSortOrder)order : CardSortOrder.StrongestFirst;
+        }
+
+        private static void SetOrder(string key, CardSortOrder order)
+        {
+            SetInt(key, (int)order);
+            PlayerPrefs.Save();
+        }
+
         // On launch, whether a newer build is out (Gwent.Updates.UpdateCheck): on unless turned off
         public static bool CheckForUpdates
         {
@@ -253,7 +290,7 @@ namespace Gwent.Core
             bool window_was_set = WindowSet;
             foreach (string key in new[] { MasterVolumeKey, MusicVolumeKey, SfxVolumeKey, MuteInBackgroundKey, FullscreenKey,
                                            ResolutionWidthKey, ResolutionHeightKey, FrameRateKey, MenuScaleKey, ParticleDensityKey,
-                                           GameSpeedKey, AiDifficultyKey, CensoredArtKey, CheckForUpdatesKey }.Concat(EffectKeys))
+                                           GameSpeedKey, AiDifficultyKey, CensoredArtKey, CheckForUpdatesKey, SortHandKey }.Concat(EffectKeys))
                 PlayerPrefs.DeleteKey(key);
             PlayerPrefs.Save();
             ApplyFrameRate();
@@ -282,6 +319,7 @@ namespace Gwent.Core
                 { "frame_rate", FrameRate }, { "menu_scale", MenuScale }, { "graphics", GraphicsPresetNames[(int)Graphics] },
                 { "particle_density", ParticleDensity }, { "game_speed", GameSpeedNames[GameSpeed] }, { "difficulty", AiDifficulty },
                 { "censored_art", CensoredArt }, { "check_for_updates", CheckForUpdates },
+                { "sort_hand", SortHand },
             };
             foreach (Effect effect in Enum.GetValues(typeof(Effect)))
                 values[EffectKeys[(int)effect]] = Shows(effect);

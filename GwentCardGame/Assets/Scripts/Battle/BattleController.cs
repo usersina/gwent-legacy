@@ -309,6 +309,7 @@ namespace Gwent.Battle
                 PassBtn.SetActive(can_pass);
 
             board.UpdateMarkers();
+            board.FollowHandOrder();
 
             // A LAN battle's clock runs once this screen has shown all there is (its animations are not the player's time)
             if (lan != null && presenting == 0 && source != null && shown >= source.Count)
@@ -1195,7 +1196,7 @@ namespace Gwent.Battle
             Destroy(card_go);
         }
 
-        // A card object's place in its side's hand (which shows the hand list in order), or -1 when it is not in a hand:
+        // A card object's index in its side's hand as drawn (which may be shown sorted), or -1 when it is not in a hand:
         // with two copies of a card in hand, the one that was clicked
         public int HandIndexOf(GameObject card_go)
         {
@@ -1206,7 +1207,7 @@ namespace Gwent.Battle
             foreach (Transform child in hand)
             {
                 if (child == card_go.transform)
-                    return index;
+                    return board.DrawnIndex(index, hand == View(true).Hand.transform);
                 if (child.GetComponent<CardFace>() != null)
                     index++;
             }

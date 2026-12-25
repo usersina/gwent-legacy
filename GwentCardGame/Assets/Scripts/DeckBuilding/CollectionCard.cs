@@ -281,7 +281,7 @@ namespace Gwent.DeckBuilding
             Card stats = GetComponent<CardRef>().Card;
             TextMeshProUGUI name_text = transform.Find("Name").GetComponent<TextMeshProUGUI>();
             Image patch = transform.Find("Patch").GetComponent<Image>();
-            name_text.text = stats.LocalName();
+            name_text.text = GetComponentInParent<CardGrid>().NameShown(stats);
 
             // Neutral and special cards have no faction banner: their name is centered on a wider patch (Blood and Wine's
             // Mardroeme and Skellige Storm carry Skellige's)

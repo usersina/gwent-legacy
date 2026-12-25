@@ -90,6 +90,7 @@ namespace Gwent.DeckBuilding
             { "Leader", "deck.lbl_leader" },
             { "Special Cards", "deck.lbl_special_cards" },
             { "Card Collection", "deck.lbl_collection" },
+            { "Cards in Deck", "deck.lbl_deck" },
             { "Show neutrals", "deck.lbl_show_neutrals" },
             { "All Cards", "deck.tab_all" },
         };
@@ -122,19 +123,32 @@ namespace Gwent.DeckBuilding
         }
 
         // Escape (and Android's Back button) goes back to the main menu, unless something of the builder's own was open the
-        // frame before: then that press closes it, one thing at a time. A card's details; the name being typed (its field
+        // frame before: then that press closes it, one thing at a time. A card's details; a list's menu of orders; the name being typed (its field
         // cancels the name itself while it has the keyboard, so only a field left open without it is closed here); the deck
-        // list (it closes on the press itself while one of its entries is selected; otherwise here). The dialogs over the
+        // list (it closes on the press itself while one of its entries is selected; otherwise here); a list's search. The dialogs over the
         // builder, the leaders' too, take the press before this.
         private bool escapeCloses;
         private bool detailsOpen, nameTyped, listOpen;
+        private ListHeader sorting, searching; // the list whose menu, or whose search, is open
+        private CardGrid[] grids;
 
         private void LateUpdate()
         {
             detailsOpen = deckCollection.cardDetails != null && deckCollection.cardDetails.activeInHierarchy;
             nameTyped = nameField != null && nameField.isFocused;
             listOpen = deckSummary.deckPicker.IsExpanded;
-            escapeCloses = naming || listOpen || detailsOpen;
+            if (grids == null)
+                grids = FindObjectsByType<CardGrid>();
+            sorting = searching = null;
+            foreach (CardGrid grid in grids)
+            {
+                if (grid.Header.SortMenuOpen)
+                    sorting = grid.Header;
+                // With both lists searched, the one being typed in goes first
+                if (grid.Header.SearchOpen && (searching == null || grid.Header.SearchField.isFocused))
+                    searching = grid.Header;
+            }
+            escapeCloses = naming || listOpen || detailsOpen || sorting != null || searching != null;
         }
 
         private void OnEscape()
@@ -143,10 +157,22 @@ namespace Gwent.DeckBuilding
                 ToMainMenu();
             else if (detailsOpen)
                 deckCollection.cardDetails.SetActive(false);
-            else if (naming && !nameTyped)
-                StopNaming();
-            else if (listOpen && deckSummary.deckPicker.IsExpanded)
-                deckSummary.deckPicker.Hide();
+            else if (sorting != null)
+                sorting.CloseSortMenu();
+            else if (searching != null && searching.SearchField.isFocused)
+                searching.CloseSearch();
+            else if (naming)
+            {
+                if (!nameTyped)
+                    StopNaming();
+            }
+            else if (listOpen)
+            {
+                if (deckSummary.deckPicker.IsExpanded)
+                    deckSummary.deckPicker.Hide();
+            }
+            else if (searching != null)
+                searching.CloseSearch();
         }
 
         // What the icon buttons do, when the pointer rests on them (or a finger is held on them)

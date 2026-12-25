@@ -115,7 +115,7 @@ namespace Gwent.EditorTools
             private int battles;
 
             private static readonly string[] PrefKeys = { "masterVolume", "musicVolume", "sfxVolume", "muteInBackground", "fullscreen",
-                "resolutionWidth", "resolutionHeight", "frameRate", "menuScale", "gameSpeed", "aiDifficulty", "playerDeckPath" };
+                "resolutionWidth", "resolutionHeight", "frameRate", "menuScale", "gameSpeed", "aiDifficulty", "playerDeckPath", "sortHand" };
 
             public bool Running { get; private set; }
 
@@ -459,6 +459,8 @@ namespace Gwent.EditorTools
                 {
                     GameSettings.AiDifficulty = (AiDifficulty)rnd.Next(3);
                     Count("AI " + GameSettings.AiDifficulty);
+                    GameSettings.SortHand = rnd.Next(2) == 0;
+                    Count("hand " + (GameSettings.SortHand ? "sorted" : "as drawn"));
                 }
                 else
                 {
@@ -631,7 +633,7 @@ namespace Gwent.EditorTools
                     Transform field = (player ? c.PlayerField : c.EnemyField).transform;
                     string side = player ? "player " : "opponent ";
                     if (player)
-                        Compare(field.Find("Hand"), info.HandList, side + "hand", problems);
+                        Compare(field.Find("Hand"), player && GameSettings.SortHand && c.battleState != BattleState.Start ? CardOrder.Sorted(info.HandList, c.Db) : info.HandList, side + "hand", problems);
                     foreach (Row row in Rows.Units)
                     {
                         Transform row_t = field.Find(row.ToString());

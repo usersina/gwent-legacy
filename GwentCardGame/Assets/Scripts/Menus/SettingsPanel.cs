@@ -34,6 +34,8 @@ namespace Gwent.Menus
             { "Your opponent plays like a beginner", "settings.difficulty.easy.caption" },
             { "Your opponent saves cards for later rounds", "settings.difficulty.normal.caption" },
             { "Your opponent thinks the battle through", "settings.difficulty.hard.caption" },
+            { "Sort my hand", "settings.sorthand" },
+            { "Special cards, then weakest to strongest", "settings.sorthand.caption" },
             { "Censored artwork", "settings.censored" },
             { "Covered versions of some cards' art", "settings.censored.caption" },
             { "Check for updates", "settings.updates" },
@@ -471,6 +473,7 @@ namespace Gwent.Menus
                     about.text = S(DifficultyCaptions[i]);
             }, DifficultyCaptions[(int)GameSettings.AiDifficulty]);
             about = page.Q("Row Difficulty").Q<Label>("Caption");
+            SwitchRow(page, "Sort my hand", "Special cards, then weakest to strongest", GameSettings.SortHand, on => GameSettings.SortHand = on);
             SwitchRow(page, "Censored artwork", "Covered versions of some cards' art", GameSettings.CensoredArt, on => GameSettings.CensoredArt = on);
             SwitchRow(page, "Check for updates", "On launch, from the game's page on GitHub", GameSettings.CheckForUpdates,
                 on => GameSettings.CheckForUpdates = on);

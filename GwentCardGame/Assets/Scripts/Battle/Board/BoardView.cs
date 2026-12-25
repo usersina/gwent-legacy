@@ -276,13 +276,55 @@ namespace Gwent.Battle
         }
 
         // Shows the hand as it was drawn, as The Witcher 3 does (the redraw's carousel shows it the same way): a redrawn
-        // card takes the place of the one it replaces, cards that come later join at the right. Card objects are reused
-        // (cards slide to make room); the count shows too.
+        // card takes the place of the one it replaces, cards that come later join at the right. With the "Sort my hand"
+        // setting, the hand at the bottom is sorted once the redraw is over. Card objects are reused (cards slide to make
+        // room); the count shows too.
         public void SetHand(List<int> hand_list, bool is_player_hand)
         {
             FieldView view = View(is_player_hand);
-            SyncCards(view.Hand, hand_list, is_player_hand, BoardChange.Place.Hand);
+            if (is_player_hand)
+                handSorted = SortsHand;
+            SyncCards(view.Hand, HandOrder(hand_list, is_player_hand).ConvertAll(i => hand_list[i]), is_player_hand, BoardChange.Place.Hand);
             view.Stats.UIUpdateHandCount(hand_list.Count);
+        }
+
+        private bool handSorted; // how the hand at the bottom was last shown
+
+        // Not during the redraw: a new card takes its place there, in the hand and in the carousel alike
+        private bool SortsHand
+        {
+            get { return GameSettings.SortHand && controller.battleState != BattleState.Start; }
+        }
+
+        // The order a hand is shown in: for each place from the left, the card's index in the hand as drawn, which is what
+        // the match knows it by
+        private List<int> HandOrder(List<int> hand_list, bool is_player_hand)
+        {
+            List<int> order = new List<int>(hand_list.Count);
+            for (int i = 0; i < hand_list.Count; i++)
+                order.Add(i);
+            if (is_player_hand && handSorted)
+                order.Sort((a, b) =>
+                {
+                    int by_card = CardOrder.Compare(controller.Db.Get(hand_list[a]), controller.Db.Get(hand_list[b]));
+                    return by_card != 0 ? by_card : a - b;
+                });
+            return order;
+        }
+
+        // The index in the hand as drawn of the card shown at a place of the hand (-1: no such place)
+        public int DrawnIndex(int place, bool is_player_hand)
+        {
+            List<int> order = HandOrder(Info(is_player_hand).HandList, is_player_hand);
+            return place >= 0 && place < order.Count ? order[place] : -1;
+        }
+
+        // The redraw has ended, or the setting has changed (the pause menu's settings): the hand goes to its new order, once
+        // nothing is on its way
+        public void FollowHandOrder()
+        {
+            if (handSorted != SortsHand && !controller.IsPresenting)
+                SetHand(controller.PlayerInfo.HandList, true);
         }
 
         public void SetDiscard(List<int> discard_list, bool is_player_hand)

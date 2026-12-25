@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using Gwent.Battle;
 using Gwent.Core;
@@ -42,7 +43,7 @@ namespace Gwent.DeckBuilding
         public const int WeatherTab = 5;
         public const int SpecialTab = 6;
 
-        // The tabs' names: the list's subtitle, and the tab's tooltip
+        // The tabs' names: the line over the list, and the tab's tooltip
         // The tabs' keys in the UI table (what each is called is looked up where it shows)
         private static readonly string[] TabNames = { "deck.tab_all", "deck.tab_close", "deck.tab_ranged", "deck.tab_siege", "deck.tab_heroes", "deck.tab_weather", "deck.tab_specials" };
         private const float TabSize = 84;
@@ -62,8 +63,12 @@ namespace Gwent.DeckBuilding
             else
                 CardsToDisplay = deckBuilder.allCards;
 
-            SetCardsArea(UnitMergerHelper(faction, null));
+            Select(selectedTab);
         }
+
+        // The title, the order and the search over the list
+        private ListHeader listHeader;
+        public ListHeader Header { get { return listHeader != null ? listHeader : listHeader = ListHeader.On(this); } }
 
         // Reference: Menu Buttons
         public void HandleClick(int index)
@@ -88,7 +93,7 @@ namespace Gwent.DeckBuilding
             // UI: Text and Icon
             currentSprites[index].sprite = selectedSprites[index];
             if (index >= 0 && index < TabNames.Length)
-                subtitle.text = Loc.T(Loc.UI, TabNames[index]);
+                Header.Describe(Loc.T(Loc.UI, TabNames[index]));
             switch (index)
             {
                 case 0:
@@ -152,8 +157,7 @@ namespace Gwent.DeckBuilding
             HashSet<int> shown = new HashSet<int>();
             foreach (Card card in cards_list)
             {
-                // A summoned card (the Bovine Defense Force, Hemdall, a bear) cannot be added to a deck
-                if (CardIds.IsSummoned(card._id) || !shown.Add(card._id))
+                if (!shown.Add(card._id))
                     continue;
                 in_deck.TryGetValue(card._id, out int used);
                 int count = deck ? used : DeckContext.Supply.Copies(card) - used; // in the story, the copies owned
@@ -389,71 +393,71 @@ namespace Gwent.DeckBuilding
             if (resetScroll)
                 ResetScrolling();
 
+            List<Card> cards = Matching(Sorted(CardsOf(listing)));
+            SetCardsArea(cards);
+            Header.ShowMatches(cards.Count > 0, Loc.T(Loc.UI, TabNames[selectedTab]), cards.Count > 0 ? 0 : Matching(CardsOf(Listing.All)).Select(card => card._id).Distinct().Count());
+        }
+
+        // The cards of a tab, those a deck can hold (not the summoned ones: the Bovine Defense Force, Hemdall, a bear)
+        private List<Card> CardsOf(Listing listing)
+        {
             switch (listing)
             {
-                case Listing.Weather:
-                case Listing.Specials:
-                    List<Card> specials_list = deckBuilder.GetSpecialCards(CardsToDisplay, faction).FindAll(card => (card.row == Row.Weather) == (listing == Listing.Weather));
-                    specials_list.Sort((a, b) => a._id.CompareTo(b._id));
-                    SetCardsArea(specials_list);
-                    break;
-                case Listing.Heroes:
-                    SetCardsArea(UnitMergerHelper(faction, null, true));
-                    break;
                 case Listing.All:
-                    SetCardsArea(UnitMergerHelper(faction, null));
-                    break;
+                    return deckBuilder.MergedList(UnitsOf(null), SpecialsOf());
                 case Listing.Close:
-                    SetCardsArea(UnitMergerHelper(faction, Row.Close));
-                    break;
+                    return UnitsOf(Row.Close);
                 case Listing.Range:
-                    SetCardsArea(UnitMergerHelper(faction, Row.Range));
-                    break;
+                    return UnitsOf(Row.Range);
                 case Listing.Siege:
-                    SetCardsArea(UnitMergerHelper(faction, Row.Siege));
-                    break;
+                    return UnitsOf(Row.Siege);
+                case Listing.Heroes:
+                    return UnitsOf(null, true);
+                case Listing.Weather:
+                    return SpecialsOf().FindAll(card => card.row == Row.Weather);
+                case Listing.Specials:
+                    return SpecialsOf().FindAll(card => card.row != Row.Weather);
                 default:
-                    Debug.LogError("ManageCardsArea: Unexpected value: " + listing);
-                    break;
+                    Debug.LogError("CardsOf: Unexpected value: " + listing);
+                    return new List<Card>();
             }
         }
 
-        // The units of a faction (and the neutral ones, if shown) for a row (null: all, with the special cards after)
-        private List<Card> UnitMergerHelper(Faction fc, Row? rw, bool ishero = false)
+        // The units of the faction (and the neutral ones, if shown) for a row (null: any)
+        private List<Card> UnitsOf(Row? row, bool heroes = false)
         {
-            List<Card> returned_list;
+            List<Card> units = deckBuilder.GetUnitCards(CardsToDisplay, faction, row, heroes);
             if (toggleBtn.isOn)
-            {
-                returned_list = deckBuilder.MergedList(
-                deckBuilder.GetUnitCards(CardsToDisplay, fc, rw, ishero),
-                deckBuilder.GetUnitCards(CardsToDisplay, Faction.Neutral, rw, ishero)
-                );
-            }
-            else
-            {
-                returned_list = deckBuilder.MergedList(
-                deckBuilder.GetUnitCards(CardsToDisplay, fc, rw, ishero)
-                );
-            }
-
-            // Sort By strength, if strength is equal then sort by id
-            // (To get cards with similar names besides each other in deck collection)
-            returned_list.Sort((x, y) =>
-            {
-                var ret = x.strength.CompareTo(y.strength);
-                if (ret == 0) ret = x._id.CompareTo(y._id);
-                return ret;
-            });
-
-            if (rw == null && !ishero) // Add special Cards to all cards
-            {
-                List<Card> specials_list = deckBuilder.GetSpecialCards(CardsToDisplay, faction);
-                specials_list.Sort((a, b) => a._id.CompareTo(b._id));
-                returned_list = deckBuilder.MergedList(returned_list, specials_list);
-            }
-
-            return returned_list;
+                units = deckBuilder.MergedList(units, deckBuilder.GetUnitCards(CardsToDisplay, Faction.Neutral, row, heroes));
+            return units.FindAll(card => !CardIds.IsSummoned(card._id));
         }
+
+        private List<Card> SpecialsOf()
+        {
+            return deckBuilder.GetSpecialCards(CardsToDisplay, faction);
+        }
+
+        // In the order chosen over the list
+        private List<Card> Sorted(List<Card> cards)
+        {
+            return CardSort.Sorted(cards, Header.Order, card => card.LocalName());
+        }
+
+        // Those the list is searched for: by their names and what their abilities say
+        private List<Card> Matching(List<Card> cards)
+        {
+            string query = Header.Query;
+            return CardSearch.IsEmpty(query) ? cards : cards.FindAll(card => CardSearch.Matches(query, card.LocalName(), CardDescription.Words(card)));
+        }
+
+        // A card's name as this list shows it: what is searched for stands out in it
+        public string NameShown(Card card)
+        {
+            string name = card.LocalName();
+            return CardSearch.IsEmpty(Header.Query) ? name : CardSearch.Highlight(name, Header.Query, MatchOpen, MatchClose);
+        }
+
+        private const string MatchOpen = "<u><color=#A03A10>", MatchClose = "</color></u>";
 
         //----------------------------------------------------Event Handlers---------------------------------------------------//
         // Opens on a faction (the deck's, before the header places itself): its cards and its ability
