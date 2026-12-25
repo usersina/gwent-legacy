@@ -102,7 +102,7 @@ namespace Gwent.DeckBuilding
             if (deckBuilder.my_deck.Name == Gwent.Rules.DeckRules.EmptyDeckName)
             {
                 GameAudio.PlaySfx("invalid");
-                UIOverlay.Toast(Loc.T(Loc.UI, "deck.create_first"));
+                UIOverlay.Toast(Loc.T(Loc.UI, "deck.make_first"));
                 return false;
             }
 

@@ -420,7 +420,6 @@ deck.leave_name,Leave the name as it was,Dejar el nombre como estaba,Остав�
 deck.preset_no_delete,Presets can't be deleted,Los mazos predefinidos no se pueden eliminar,Готовые колоды нельзя удалять
 deck.delete,Delete this deck,Eliminar este mazo,Удалить эту колоду
 deck.choose_first,Choose a deck first,Primero elige un mazo,Сначала выберите колоду
-deck.name_new,Name your new deck,Ponle nombre a tu mazo nuevo,Назовите новую колоду
 deck.name_your_copy,Name your copy,Ponle nombre a tu copia,Назовите вашу копию
 deck.name,Deck name,Nombre del mazo,Название колоды
 deck.name_needs_letter,A deck's name needs a letter or a number,El nombre de un mazo necesita una letra o un número,Название колоды должно содержать букву или цифру
@@ -434,7 +433,7 @@ Esto no se puede deshacer.","Удалить колоду ""{0}""?
 Это действие нельзя отменить."
 deck.cancel,Cancel,Cancelar,Отмена
 deck.delete_failed,Could not delete the deck,No se pudo eliminar el mazo,Не удалось удалить колоду
-deck.too_many_copies,Too many copies of this preset: delete some first,Demasiadas copias de este mazo predefinido: elimina algunas primero,Слишком много копий этой заготовки: сначала удалите некоторые
+deck.too_many_copies,Too many decks of this name: delete some first,Demasiados mazos con este nombre: elimina algunos primero,Слишком много колод с таким названием: сначала удалите некоторые
 deck.preset_changes,"Presets stay as they are: your changes are saved in your own deck, ""{0}""","Los mazos predefinidos no cambian: tus cambios se guardan en tu propio mazo, ""{0}""","Готовые колоды не изменяются: ваши правки сохранены в вашей колоде ""{0}"""
 deck.starter,the starter deck,el mazo inicial,стартовая колода
 deck.default_nr,default (Northern Realms),predeterminado (Reinos del Norte),по умолчанию (Королевства Севера)
@@ -445,17 +444,50 @@ Mazo de batalla: {1}","Не готова к бою: {0}
 Колода для боя: {1}"
 deck.battle_deck,Battle deck: {0},Mazo de batalla: {0},Колода для боя: {0}
 deck.preset_note,A preset: changing or naming it makes your own copy,"Un mazo predefinido: si lo cambias o le pones nombre, se crea tu propia copia",Заготовка: при изменении или переименовании создается ваша копия
-deck.new_empty,+ New empty deck,+ Mazo vacío nuevo,+ Новая пустая колода
 deck.none,No decks yet,Aún no hay mazos,Колод пока нет
 deck.skipped,{0} deck file(s) could not be read and were skipped,No se pudieron leer {0} archivos de mazo y se omitieron,"Файлов колод, которые не удалось прочитать и пришлось пропустить: {0}"
-deck.create_first,"Create a deck first: type its name, then press +",Primero crea un mazo: escribe su nombre y presiona +,Сначала создайте колоду: введите название и нажмите +
 deck.wrong_faction,{0} does not belong to this deck's faction,{0} no pertenece a la facción de este mazo,Карта {0} не принадлежит к фракции этой колоды
 deck.own_one,You own one {0},Tienes una copia de {0},У вас есть одна карта: {0}
 deck.own_many,You own {0} copies of {1},Tienes {0} copias de {1},У вас есть {0} экз. карты {1}
 deck.max_specials,A deck can hold at most {0} special cards,Un mazo puede tener como máximo {0} cartas especiales,В колоде может быть максимум {0} специальных карт
 deck.leader_tap,Tap to choose your leader,Toca para elegir tu líder,"Коснитесь, чтобы выбрать лидера"
 deck.leader_click,Click to choose your leader,Haz clic para elegir tu líder,"Нажмите, чтобы выбрать лидера"
-deck.make_first,"Make a deck first: ""{0}"", at the end of the deck list","Primero crea un mazo: ""{0}"", al final de la lista de mazos","Сначала создайте колоду: ""{0}"", в конце списка колод"
+deck.make_first,"Make a deck first: open ""Decks"", under your leader","Primero crea un mazo: abre ""Mazos"", debajo de tu líder",Сначала создайте колоду: откройте «Колоды» под лидером
+deck.decks,Decks,Mazos,Колоды
+deck.decks_open,"Your decks: choose, make, copy or share one","Tus mazos: elige, crea, copia o comparte uno","Ваши колоды: выбрать, создать, скопировать или поделиться"
+deck.library,Your decks,Tus mazos,Ваши колоды
+deck.none_hint,Click to make one,Haz clic para crear uno,"Нажмите, чтобы создать"
+deck.new,New deck,Mazo nuevo,Новая колода
+deck.paste,Paste a code,Pegar un código,Вставить код
+deck.preset,Preset,Predefinido,Заготовка
+deck.presets,Presets: edit one to make your own copy,Mazos predefinidos: edita uno para crear tu propia copia,"Заготовки: измените любую, чтобы получить свою копию"
+deck.cards,Cards: {0},Cartas: {0},Карт: {0}
+deck.state_used,Used in battle,Se usa en batalla,Используется в бою
+deck.state_ready,Ready,Listo,Готова
+deck.state_unit,Needs 1 more unit,Falta 1 unidad,Нужен еще 1 отряд
+deck.state_units,Needs {0} more units,Faltan {0} unidades,Не хватает отрядов: {0}
+deck.state_specials,Special cards over the limit: {0},Cartas especiales de más: {0},Лишних специальных карт: {0}
+deck.more,"Rename, copy, share or delete","Cambiar nombre, copiar, compartir o eliminar","Переименовать, скопировать, поделиться или удалить"
+deck.do_rename,Rename,Cambiar nombre,Переименовать
+deck.do_duplicate,Duplicate,Duplicar,Дублировать
+deck.do_share,Copy deck code,Copiar código del mazo,Скопировать код колоды
+deck.do_delete,Delete,Eliminar,Удалить
+deck.duplicated,"Copied as ""{0}""","Copiado como ""{0}""","Скопировано как ""{0}"""
+deck.code_copied,"The code of ""{0}"" is copied. To add the deck elsewhere: Decks > {1}","Se copió el código de ""{0}"". Para añadir el mazo en otro lugar: Mazos > {1}","Код колоды ""{0}"" скопирован. Чтобы добавить ее в другом месте: Колоды > {1}"
+deck.code_prompt_copy,Copy this deck code:,Copia este código de mazo:,Скопируйте этот код колоды:
+deck.code_prompt_paste,Paste a deck code here:,Pega aquí un código de mazo:,Вставьте сюда код колоды:
+deck.code_hint,GL1-...,GL1-...,GL1-...
+deck.code_paste,Paste,Pegar,Вставить
+deck.code_add,Add to your decks,Añadir a tus mazos,Добавить в свои колоды
+deck.code_help,"A deck code starts with GL1-. To share a deck of yours, open its menu in the library and choose ""Copy deck code"".","Los códigos de mazo empiezan con GL1-. Para compartir un mazo, abre su menú en la lista de mazos y elige ""Copiar código del mazo"".","Код колоды начинается с GL1-. Чтобы поделиться своей колодой, откройте ее меню в списке колод и выберите ""Скопировать код колоды""."
+deck.code_none,There is no deck code in this text,No hay ningún código de mazo en este texto,В этом тексте нет кода колоды
+deck.code_damaged,"This code is incomplete or mistyped: copy it again, whole","Este código está incompleto o mal escrito: cópialo de nuevo, entero",Код неполный или введен с ошибкой: скопируйте его еще раз целиком
+deck.code_newer,This code comes from a newer version of the game: update to use it,Este código es de una versión más nueva del juego: actualízalo para usarlo,"Этот код из более новой версии игры: обновите игру, чтобы его использовать"
+deck.code_faction,A deck of {0}: you own no leader of that faction yet,Un mazo de {0}: aún no tienes ningún líder de esa facción,Колода фракции {0}: у вас пока нет ее лидера
+deck.code_left_out,"Left out, not allowed in this deck: {0}",Se omiten por no estar permitidas en este mazo: {0},Не войдут в колоду по правилам: {0}
+deck.code_left_out_story,"Left out, cards you do not own: {0}",Se omiten por no tenerlas: {0},"Не войдут карты, которых у вас нет: {0}"
+deck.code_leader,Its leader is replaced: it cannot lead this deck,Se cambia el líder: no puede dirigir este mazo,Лидер заменен: он не может возглавить эту колоду
+deck.code_leader_story,Its leader is replaced: you do not own it,Se cambia el líder: no lo tienes,Лидер заменен: у вас его нет
 deck.tab_all,All Cards,Todas las cartas,Все карты
 deck.tab_close,Close Units,Unidades cuerpo a cuerpo,Ближний бой
 deck.tab_ranged,Ranged Units,Unidades a distancia,Дальний бой
@@ -573,7 +605,7 @@ deck.lbl_leader,Leader,Líder,Лидер
 deck.lbl_special_cards,Special Cards,Cartas especiales,Специальные карты
 deck.lbl_collection,Card Collection,Colección de cartas,Коллекция карт
 deck.lbl_deck,Cards in Deck,Cartas del mazo,Карты в колоде
-deck.lbl_show_neutrals,Show neutrals,Mostrar neutrales,Показать нейтральные
+deck.lbl_show_neutrals,Show neutrals,Mostrar neutrales,Нейтральные
 battle.passed_label,Passed,Pasó,Пас
 battle.press_to_pass,Press to pass,Presiona para pasar,"Нажмите, чтобы спасовать"
 faction.northern_realms,Northern Realms,Reinos del Norte,Королевства Севера
