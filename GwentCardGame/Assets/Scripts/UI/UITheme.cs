@@ -43,6 +43,7 @@ namespace Gwent.UI
         public Sprite rule;
         public Sprite chevronLeft;
         public Sprite chevronRight;
+        public Sprite iconSearch;    // a magnifier (the deck builder's search)
         public Sprite iconSpeaker;   // sounding (the LAN talk window's mute)
         public Sprite iconMuted;     // silenced
         public Sprite iconCheck;     // keep (the deck builder's pencil while naming a deck)

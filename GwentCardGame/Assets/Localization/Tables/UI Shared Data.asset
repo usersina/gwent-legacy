@@ -2315,6 +2315,58 @@ MonoBehaviour:
     m_Key: deck.none
     m_Metadata:
       m_Items: []
+  - m_Id: 17265852197584896
+    m_Key: settings.sorthand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305152
+    m_Key: settings.sorthand.caption
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305153
+    m_Key: deck.sort_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305154
+    m_Key: deck.sort_strongest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305155
+    m_Key: deck.sort_weakest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305156
+    m_Key: deck.sort_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305157
+    m_Key: deck.search_collection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305158
+    m_Key: deck.search_deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305159
+    m_Key: deck.search_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305160
+    m_Key: deck.search_none_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305161
+    m_Key: deck.search_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305162
+    m_Key: deck.search_show_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17274967418421248
+    m_Key: deck.lbl_deck
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

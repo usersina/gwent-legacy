@@ -40,6 +40,7 @@ MonoBehaviour:
   rule: {fileID: 21300000, guid: 553b5aea37379ee8e813ab9768cc5993, type: 3}
   chevronLeft: {fileID: 21300000, guid: e835c8a3ce7247a2c8ac5442caddd5f7, type: 3}
   chevronRight: {fileID: 21300000, guid: ae1e51723a9e5dcaf9148c6a71859e73, type: 3}
+  iconSearch: {fileID: 21300000, guid: ba5f387be633f367d8bde31171a06cf1, type: 3}
   iconSpeaker: {fileID: 21300000, guid: 804e7081defa6248686312a8f231fa44, type: 3}
   iconMuted: {fileID: 21300000, guid: 0052e42b01575173fa8fcc9695cb2abd, type: 3}
   iconCheck: {fileID: 21300000, guid: c3de172601e3bf5d389a62b479310e43, type: 3}

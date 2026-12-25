@@ -2322,6 +2322,58 @@ MonoBehaviour:
     m_Localized: No decks yet
     m_Metadata:
       m_Items: []
+  - m_Id: 17265852197584896
+    m_Localized: Sort my hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305152
+    m_Localized: Special cards, then weakest to strongest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305153
+    m_Localized: '{0}, {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305154
+    m_Localized: Strongest first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305155
+    m_Localized: Weakest first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305156
+    m_Localized: Name, A to Z
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305157
+    m_Localized: Search the collection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305158
+    m_Localized: Search the deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305159
+    m_Localized: Search names and abilities
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305160
+    m_Localized: No matches in "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305161
+    m_Localized: No card matches "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305162
+    m_Localized: Show {0} in all cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17274967418421248
+    m_Localized: Cards in Deck
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

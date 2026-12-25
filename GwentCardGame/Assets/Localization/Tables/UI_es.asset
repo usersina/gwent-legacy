@@ -2318,6 +2318,58 @@ MonoBehaviour:
     m_Localized: "A\xFAn no hay mazos"
     m_Metadata:
       m_Items: []
+  - m_Id: 17265852197584896
+    m_Localized: Ordenar mi mano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305152
+    m_Localized: "Cartas especiales, luego de la m\xE1s d\xE9bil a la m\xE1s fuerte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305153
+    m_Localized: '{0}, {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305154
+    m_Localized: "Las m\xE1s fuertes primero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305155
+    m_Localized: "Las m\xE1s d\xE9biles primero"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305156
+    m_Localized: Nombre, de la A a la Z
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305157
+    m_Localized: "Buscar en la colecci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305158
+    m_Localized: Buscar en el mazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305159
+    m_Localized: Buscar nombres y habilidades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305160
+    m_Localized: Sin resultados en "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305161
+    m_Localized: Ninguna carta coincide con "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17265852256305162
+    m_Localized: Mostrar {0} en todas las cartas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17274967418421248
+    m_Localized: Cartas del mazo
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

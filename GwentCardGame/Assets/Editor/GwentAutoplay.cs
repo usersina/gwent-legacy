@@ -191,6 +191,7 @@ namespace Gwent.EditorTools
             private int storyStage;
             private int storyFrames;
             private int storyCrowns;
+            private bool storySearched; // the story's deck builder: its collection sorted and searched
             private int emptyFaction; // the story's deck builder: a faction's panel with no deck
             private double phaseStart;
             private BattleController previousBattle;
@@ -199,6 +200,8 @@ namespace Gwent.EditorTools
             private string savedBattleDeck;
             private string savedOpponent;
             private int savedDifficulty;
+            private readonly Dictionary<string, int> savedOrders = new Dictionary<string, int>(); // those the player has chosen
+            private static readonly string[] OrderKeys = { "sortHand", "deckOrder", "collectionOrder" };
             private bool savedTouch;
             private readonly List<string> testFiles = new List<string>();
 
@@ -230,6 +233,11 @@ namespace Gwent.EditorTools
                 savedBattleDeck = PlayerPrefs.GetString("playerDeckPath", "");
                 savedOpponent = PlayerPrefs.HasKey("opponentDeck") ? OpponentDecks.Chosen : null; // null: none was chosen
                 savedDifficulty = PlayerPrefs.HasKey("aiDifficulty") ? (int)GameSettings.AiDifficulty : -1;
+                foreach (string key in OrderKeys)
+                    if (PlayerPrefs.HasKey(key))
+                        savedOrders[key] = PlayerPrefs.GetInt(key);
+                // The collection's weakest cards are the ones the test deck has room for: first, so in view
+                GameSettings.DeckOrder = GameSettings.CollectionOrder = CardSortOrder.WeakestFirst;
                 savedTouch = GameInput.SimulateTouch;
                 GameInput.SimulateTouch = false;
                 // The run's battles kept as replays apart from the player's
@@ -298,6 +306,7 @@ namespace Gwent.EditorTools
                 // Every difficulty in turn, each opponent deck meeting all three over the run
                 GameSettings.AiDifficulty = (AiDifficulty)((match + match / Math.Max(1, opponents.Count)) % 3);
                 Count("AI " + GameSettings.AiDifficulty);
+                GameSettings.SortHand = match % 2 == 1; // every other battle with the hand sorted
                 // Match 0: the built-in default deck; then one generated deck per leader (cycling)
                 if (match == 0 || decks.Count == 0)
                 {
@@ -1007,23 +1016,27 @@ namespace Gwent.EditorTools
                         DeckBuilder builder = DeckBuilder.Instance;
                         if (builder == null || !builder.IsReady || LoadingScreen.Showing)
                             return;
+                        if (storySearched)
+                        {
+                            CheckStorySearch(builder, story);
+                            return;
+                        }
                         const int catapult = 11;
                         Check(builder.allCards.All(card => story.Owned(card._id) > 0) && builder.allCards.All(card => card._id != catapult),
                             "the story's deck builder shows the cards owned only", "story");
                         Check(CardGrid.HeaderFactions.Length == 4 && !CardGrid.HeaderFactions.Contains(Faction.Skellige),
                             "... and the factions a leader is owned of", "story");
                         Check(builder.my_deck.Name == Gwent.Story.StoryGame.StarterDeckName, "... opening on the starter deck", "story");
-                        // On to a faction with a leader owned and no deck yet (the story offers no presets): issue #35
-                        emptyFaction = Array.FindIndex(CardGrid.HeaderFactions, f => !builder.DeckPathsOf(f).Any());
-                        Check(emptyFaction >= 0, "a faction of the story's has no deck yet", "story");
-                        if (emptyFaction < 0)
-                        {
-                            storyPhase = false;
-                            Finish();
-                            return;
-                        }
-                        builder.deckCollection.header.GoToPanel(emptyFaction);
-                        NextStory();
+                        // Sorted by name, then searched for one of its cards (checked once the search has listed them)
+                        ListHeader owned = StoryCollection().Header;
+                        owned.OpenSortMenu();
+                        owned.SortEntries[2].onClick.Invoke();
+                        List<Card> by_name = StoryCollection().cardsArea.GetComponentsInChildren<CardRef>().Select(shown => shown.Card).ToList();
+                        Check(by_name.Count > 1 && by_name.SequenceEqual(CardSort.Sorted(by_name, CardSortOrder.Name, card => card.LocalName())),
+                            "... its collection sorts by name (" + by_name.Count + " cards)", "story");
+                        owned.OpenSearch();
+                        owned.SearchField.text = by_name.First(card => card.IsUnit).LocalName();
+                        storySearched = true;
                         return;
                     case 8: // that faction: no deck, and "+ New empty deck" opens the name field
                         DeckBuilder empty = DeckBuilder.Instance;
@@ -1040,6 +1053,37 @@ namespace Gwent.EditorTools
                         Finish();
                         return;
                 }
+            }
+
+            private static CardGrid StoryCollection()
+            {
+                return UnityEngine.Object.FindObjectsByType<CardGrid>().First(grid => !grid.CompareTag("Player"));
+            }
+
+            // The search of the story's collection: the cards of that name, all owned, with the copies left to add; then on
+            private void CheckStorySearch(DeckBuilder builder, StoryProgress story)
+            {
+                CardGrid browse = StoryCollection();
+                if (browse.Header.Query != browse.Header.SearchField.text)
+                    return; // not listed yet
+                List<CardRef> found = browse.cardsArea.GetComponentsInChildren<CardRef>().ToList();
+                Check(found.Count > 0 && found.All(card => card.Card.LocalName() == browse.Header.Query && story.Owned(card.Card._id) > 0
+                    && card.transform.Find(CardGrid.CountBadge).GetComponentInChildren<TextMeshProUGUI>().text
+                        == "x" + (story.Owned(card.Card._id) - builder.my_deck.Cards.Count(id => id == card.Card._id))),
+                    "... and a search lists the owned cards of that name, with the copies left (" + browse.Header.Query + ", " + found.Count + ")", "story");
+                browse.Header.CloseSearch();
+                Check(browse.cardsArea.GetComponentsInChildren<CardRef>().Length > found.Count, "... the search closed, the whole collection again", "story");
+                // On to a faction with a leader owned and no deck yet (the story offers no presets): issue #35
+                emptyFaction = Array.FindIndex(CardGrid.HeaderFactions, f => !builder.DeckPathsOf(f).Any());
+                Check(emptyFaction >= 0, "a faction of the story's has no deck yet", "story");
+                if (emptyFaction < 0)
+                {
+                    storyPhase = false;
+                    Finish();
+                    return;
+                }
+                builder.deckCollection.header.GoToPanel(emptyFaction);
+                NextStory();
             }
 
             private void NextStory()
@@ -1065,7 +1109,7 @@ namespace Gwent.EditorTools
 
             private void RunDeckBuilderChecks(DeckBuilder dc, List<string> created)
             {
-                TMP_InputField input = UnityEngine.Object.FindAnyObjectByType<TMP_InputField>(FindObjectsInactive.Include); // hidden until the pencil
+                TMP_InputField input = UnityEngine.Object.FindObjectsByType<TMP_InputField>(FindObjectsInactive.Include).FirstOrDefault(field => field.name == "Input"); // hidden until the pencil (the others: the lists' searches)
                 Check(input != null, "deck name input field found");
                 Faction faction = dc.my_deck.Faction;
                 string tag = "Autoplay " + seed;
@@ -1230,8 +1274,15 @@ namespace Gwent.EditorTools
                     PlayerState info = player ? c.PlayerInfo : c.EnemyInfo;
                     Transform field = (player ? c.PlayerField : c.EnemyField).transform;
                     string side = player ? "player " : "opponent ";
-                    // Hands as drawn, rows in The Witcher 3's order
-                    Compare(field.Find("Hand"), info.HandList, side + "hand", problems);
+                    // Hands as drawn (the player's sorted, with that setting, once the redraw is over), rows in The Witcher 3's
+                    // order; a hand card knows its index in the hand as drawn
+                    Compare(field.Find("Hand"), player && GameSettings.SortHand && c.battleState != BattleState.Start ? CardOrder.Sorted(info.HandList, c.Db) : info.HandList, side + "hand", problems);
+                    foreach (CardFace held in field.Find("Hand").GetComponentsInChildren<CardFace>())
+                    {
+                        int drawn = c.HandIndexOf(held.gameObject);
+                        if (drawn < 0 || drawn >= info.HandList.Count || info.HandList[drawn].ToString() != held.name)
+                            problems.Add(side + "hand card " + held.name + " takes itself for the hand's no. " + drawn);
+                    }
                     foreach (Row row in Rows.Units)
                     {
                         Transform row_t = field.Find(row.ToString());
@@ -1303,6 +1354,11 @@ namespace Gwent.EditorTools
                     PlayerPrefs.DeleteKey("aiDifficulty");
                 else
                     GameSettings.AiDifficulty = (AiDifficulty)savedDifficulty;
+                foreach (string key in OrderKeys)
+                    if (savedOrders.TryGetValue(key, out int chosen))
+                        PlayerPrefs.SetInt(key, chosen);
+                    else
+                        PlayerPrefs.DeleteKey(key);
                 PlayerPrefs.Save();
                 DeckStorage.BattleDeckPath = null;
                 GameInput.SimulateTouch = savedTouch;
@@ -1401,7 +1457,8 @@ namespace Gwent.EditorTools
                                       // nothing before, a hand card takes its place, a lit place does not use it, the crown does
             DeckBuilder,              // double-clicks add and remove cards and are refused past the copy and special limits,
                                       // a held press (touch) shows a card, the leader picker, the header's faction arrows,
-                                      // the deck dropdown, a card dragged into the deck and out of it, a vertical drag scrolls
+                                      // the deck dropdown, a card dragged into the deck and out of it, a vertical drag scrolls;
+                                      // the lists' orders and searches
             PlayerSheet,              // a click on the opponent's band opens their sheet (their faction's ability, their leader's,
                                       // their cards), Escape closes it; a click on yours opens yours, a click outside closes it
             PinchZoom,                // two fingers (a virtual touchscreen) zoom the board in, the first one on a hand card,
@@ -2162,6 +2219,56 @@ namespace Gwent.EditorTools
                 Drag(18.8, FirstCardOf(browse), () => FirstCardOf(browse)() + new Vector2(0, 220));
                 At(19.7, () => check(count() == before && (scroll.content.rect.height <= ((RectTransform)scroll.transform).rect.height + 1 || scroll.verticalNormalizedPosition != scrolled),
                     "a drag up the collection scrolls it and adds nothing (" + scrolled.ToString("0.00") + " to " + scroll.verticalNormalizedPosition.ToString("0.00") + ")"));
+                SortAndSearch(dc, browse, 20.0);
+            }
+
+            // The line over the collection opens its orders, one of them sorts it (and not the deck) and is kept; Escape and a
+            // click elsewhere close the menu. The magnifier opens the search, which lists the matches in the tab, offers the
+            // ones in the others, and leaves with Escape.
+            private void SortAndSearch(DeckBuilder dc, CardGrid browse, double t)
+            {
+                ListHeader header = browse.Header;
+                Func<CardGrid, CardSortOrder, bool> sorted = (grid, order) =>
+                {
+                    List<int> ids = Shown(grid);
+                    return ids.Count > 1 && ids.SequenceEqual(CardSort.Sorted(ids.Select(dc.Db.Get), order, card => card.LocalName()).Select(card => card._id));
+                };
+                List<int> all = null;
+                Click(t, () => ScreenPoint(header.SortButton.transform));
+                At(t + 0.4, () => check(header.SortMenuOpen && header.SortEntries.Count == 3 && header.Order == CardSortOrder.WeakestFirst && sorted(browse, CardSortOrder.WeakestFirst),
+                    "a click on the line over the collection opens its three orders"));
+                Key(t + 0.6, UnityEngine.InputSystem.Key.Escape);
+                At(t + 0.9, () => check(!header.SortMenuOpen && DeckBuilder.Instance != null && !LoadingScreen.Showing, "Escape closes the menu, and the deck builder stays"));
+                Click(t + 1.1, () => ScreenPoint(header.SortButton.transform));
+                Click(t + 1.6, () => ScreenPoint(browse.currentSprites[4].transform));
+                At(t + 2.0, () => check(!header.SortMenuOpen && browse.selectedTab == 0, "a click elsewhere closes the menu, and does nothing more"));
+                Click(t + 2.2, () => ScreenPoint(header.SortButton.transform));
+                Click(t + 2.7, () => header.SortEntries.Count == 3 ? ScreenPoint(header.SortEntries[0].transform) : Vector2.zero);
+                At(t + 3.1, () =>
+                {
+                    all = Shown(browse);
+                    check(!header.SortMenuOpen && GameSettings.CollectionOrder == CardSortOrder.StrongestFirst && sorted(browse, CardSortOrder.StrongestFirst),
+                        "\"Strongest first\" sorts the collection, and is kept");
+                    check(GameSettings.DeckOrder == CardSortOrder.WeakestFirst && sorted(dc.deckCollection, CardSortOrder.WeakestFirst), "... and the deck keeps its own order");
+                });
+                Click(t + 3.3, () => ScreenPoint(header.SortButton.transform));
+                Click(t + 3.8, () => header.SortEntries.Count == 3 ? ScreenPoint(header.SortEntries[2].transform) : Vector2.zero);
+                At(t + 4.2, () => check(sorted(browse, CardSortOrder.Name), "\"Name, A to Z\" sorts it by name"));
+
+                Click(t + 4.4, () => ScreenPoint(header.SearchButton.transform));
+                At(t + 4.8, () => check(header.SearchOpen && header.SearchField.isFocused, "the magnifier opens the search box, ready to type in"));
+                At(t + 4.9, () => header.SearchField.text = "nEKk");
+                At(t + 5.4, () => check(Shown(browse).Count > 0 && Shown(browse).All(id => dc.Db.Get(id).DisplayName == "Nekker"), "typing lists the cards of that name (" + Shown(browse).Count + ")"));
+                Click(t + 5.6, () => ScreenPoint(browse.currentSprites[3].transform));
+                At(t + 6.0, () => check(Shown(browse).Count == 0 && header.ShowAllButton != null, "a tab with no match says so, and offers the ones in all cards"));
+                Click(t + 6.2, () => header.ShowAllButton != null ? ScreenPoint(header.ShowAllButton.transform) : Vector2.zero);
+                At(t + 6.6, () => check(browse.selectedTab == 0 && Shown(browse).Count > 0 && header.ShowAllButton == null, "... and its button shows them"));
+                At(t + 6.7, () => header.SearchField.text = "medic");
+                At(t + 7.2, () => check(Shown(browse).Count > 0 && Shown(browse).All(id => dc.Db.Get(id).ability == Ability.Medic || dc.Db.Get(id).DisplayName.ToLowerInvariant().Contains("medic")),
+                    "a search finds an ability too (" + Shown(browse).Count + " medics)"));
+                Key(t + 7.4, UnityEngine.InputSystem.Key.Escape);
+                At(t + 7.8, () => check(!header.SearchOpen && header.Query == "" && Shown(browse).Count == all.Count && DeckBuilder.Instance != null && !LoadingScreen.Showing,
+                    "Escape leaves the search: the whole tab again"));
             }
 
             // What the pointer is on, and the long press of an element (for failure messages)

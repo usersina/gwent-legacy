@@ -121,13 +121,15 @@ Only in a LAN battle, never against the AI. More in [Play on LAN](lan.md).
 | --- | --- | --- |
 | Add or remove a card | Double-click it, or drag it across and drop it anywhere in the other side's column (its title, its cards, the space under them). It flies to the other grid: one copy while others are left, the card itself when it is the last. Each card shows once with its count: the copies in the deck, or in the collection the copies left to add (a card whose copies are all in the deck stays there, greyed, at x0). Tabs: all, close, ranged, siege, heroes, weather, special cards (hover one for its name) | Tap it, or drag it across |
 | Card details | Right-click | Hold a finger on it |
+| Sort the cards | Click the line under a list's title ("All Cards, strongest first") and choose: strongest first, weakest first, or by name. By strength, special cards come last. The deck and the collection each have their own order, and it is kept. Arrow keys and Enter work in the menu too; Esc or a click elsewhere closes it | Tap the line |
+| Find a card | The magnifier beside a list's title, then type: part of a name ("nekk") or the start of a word of an ability ("medic", "hero"). It lists the matches in the tab shown; when only other tabs have some, a button shows those. The × or Esc leaves the search | Same, with taps |
 | Faction ability | Under the faction's banner, at the top of the middle column | Same |
 | Choose the leader | Click the leader card in the middle column: the faction's leaders open in the carousel, the deck's in front and the front one's ability at the bottom right. Click a leader (or the arrow keys, A/D, the wheel) to bring it forward, click it again (or Enter) to make it the deck's leader. The ×, Escape or a right-click leave it as it was | Tap it, tap a leader to bring it forward, tap it again to choose it |
 | Name a deck | The pencil, beside the deck list: the list gives way to the deck's name, ready to type over. Enter (or the check) keeps it, Escape (or the cross) leaves things as they were. Your own deck is renamed; a preset gives its cards to a new deck of yours under that name. A name already taken says so and stays to be changed | Same, with taps; the keyboard's Done keeps the name |
 | New empty deck | "+ New empty deck", the deck list's last entry: the same field opens for its name ("New deck" offered); Enter makes the deck, with no cards, for the faction shown | Same |
 | Presets | Each faction's AI decks are listed after your own decks, marked "(preset)". Pick one to play with it as it is; your first change saves your own copy ("The Monster Horde (copy)"), and naming one makes your own deck from it. The preset stays as it was: presets can't be renamed or deleted | Same, with taps |
 | Delete a deck | The trash, beside the pencil (your own decks; it asks first) | Same |
-| Back to the main menu | The arrow at the top left, or Esc (once the name being typed, the deck list or a card's details are closed: Esc closes them first, one at a time) | The arrow, or the Back button |
+| Back to the main menu | The arrow at the top left, or Esc (once the name being typed, the deck list, the sort menu, a search or a card's details are closed: Esc closes them first, one at a time) | The arrow, or the Back button |
 
 ## Your battle deck
 
@@ -167,6 +169,9 @@ Main menu or pause menu > **Settings**:
   (see [Localization](localization.md)).
 - **Game > Game speed** (Slow, Normal, Fast) sets how fast cards move, notices pass and the opponent plays.
 - **Game > Difficulty** (Easy, Normal, Hard) sets how well the opponent plays (see [The AI](ai.md)).
+- **Game > Sort my hand** (off by default) shows your hand sorted, once the redraw is over: special cards first, then from the
+  weakest unit to the strongest. Off, the hand stays as you drew it, as in The Witcher 3. It switches at once, even in the
+  middle of a battle, and changes only what you see.
 - **Game > Check for updates** (on by default) looks for a newer version as the game starts. When there is one, the main
   menu says so in its top right corner; it opens what's new and **Update**, which reloads the page in a browser, installs the new
   version on Android (Android asks you to confirm), and on a computer replaces the game's files and restarts it. Settings and

@@ -320,6 +320,54 @@ namespace Gwent.Rules.Tests
         }
 
         [Test]
+        public void ListsSortByStrengthWithSpecialsLastEitherWay()
+        {
+            Assert.AreEqual(new[] { 27, 30, 47, 1, 7, CardIds.Decoy, CardIds.Scorch }, SortedIds(CardSortOrder.StrongestFirst));
+            Assert.AreEqual(new[] { 1, 7, 30, 47, 27, CardIds.Decoy, CardIds.Scorch }, SortedIds(CardSortOrder.WeakestFirst));
+        }
+
+        [Test]
+        public void ListsSortByTheNamesShown()
+        {
+            Dictionary<int, string> names = new Dictionary<int, string>
+            {
+                { 47, "Ébano" }, { CardIds.Scorch, "zafiro" }, { 1, "Fuego" }, { 30, "ébano" }, { CardIds.Decoy, "Dado" }, { 7, "Ámbar" }, { 27, "ancla" },
+            };
+            CollectionAssert.AreEqual(new[] { 7, 27, CardIds.Decoy, 30, 47, 1, CardIds.Scorch }, SortedIds(CardSortOrder.Name, card => names[card._id]));
+        }
+
+        private static List<int> SortedIds(CardSortOrder order, Func<Card, string> name = null)
+        {
+            int[] cards = { 47, CardIds.Scorch, 1, 30, CardIds.Decoy, 7, 27 };
+            return CardSort.Sorted(cards.Select(TestBoard.Db.Get), order, name ?? (card => card.DisplayName)).Select(card => card._id).ToList();
+        }
+
+        [TestCase("nek", "Nekker", "", true)]
+        [TestCase("EKK", "Nekker", "", true)]
+        [TestCase("  geralt   rivia ", "Geralt of Rivia", "", true)]
+        [TestCase("geralt cintra", "Geralt of Rivia", "", false)]
+        [TestCase("medico", "Yennefer", "Médico Elige una carta", true)]
+        [TestCase("avallac\u2019h", "Avallac'h", "", true)]
+        [TestCase("шпион", "Стефан", "Шпион", true)]
+        [TestCase("yennefer medic", "Yennefer of Vengerberg", "Medic Choose one card", true)]
+        [TestCase("edic", "Yennefer", "Medic", false)] // an ability's words by their beginning only
+        [TestCase("me", "Yennefer", "Medic", false)]   // and not by a letter or two
+        [TestCase("", "Nekker", "", true)]
+        public void ASearchFindsNamesAndAbilities(string query, string name, string ability, bool found)
+        {
+            Assert.AreEqual(found, CardSearch.Matches(query, name, ability));
+        }
+
+        [TestCase("nek", "Nekker", "[Nek]ker")]
+        [TestCase("e", "Médico", "M[é]dico")]
+        [TestCase("anna na", "Anna", "[Anna]")]
+        [TestCase("medic", "Yennefer", "Yennefer")]
+        public void AMatchIsMarkedInTheName(string query, string name, string marked)
+        {
+            Assert.AreEqual(marked, CardSearch.Highlight(name, query, "[", "]"));
+        }
+
+        [Test]
         public void DisplayNamesDropOnlyTheCopyNumber()
         {
             Assert.AreEqual("Nekker", Card.DisplayNameOf("Nekker 3"));

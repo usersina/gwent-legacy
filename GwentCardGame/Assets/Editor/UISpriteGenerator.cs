@@ -73,6 +73,7 @@ namespace Gwent.EditorTools
                 float tip = Segment(x, y, 11, 37, 15.5f, 32.5f) - 2f;
                 return Mathf.Min(body, Mathf.Min(band, tip));
             }, Vector4.zero);
+            SearchIcon();
             TalkIcons();
 
             GenerateBoard();
@@ -88,6 +89,12 @@ namespace Gwent.EditorTools
             AssetDatabase.Refresh();
             WireTheme();
             Debug.Log("UI sprites and theme regenerated in " + SpriteFolder);
+        }
+
+        // A magnifier: its glass, and the handle down to the right
+        internal static void SearchIcon()
+        {
+            Write("IconSearch", 48, 48, (x, y) => Mathf.Min(Mathf.Abs(Circle(x, y, 21, 21, 9.5f)), Segment(x, y, 28, 28, 36, 36)) - 2.5f, Vector4.zero);
         }
 
         // The LAN talk window's mute: a speaker sounding (two waves), and silenced (a cross where the waves were)
@@ -763,6 +770,7 @@ namespace Gwent.EditorTools
             theme.rule = sprite("Rule");
             theme.chevronLeft = sprite("ChevronLeft");
             theme.chevronRight = sprite("ChevronRight");
+            theme.iconSearch = sprite("IconSearch");
             theme.iconSpeaker = sprite("IconSpeaker");
             theme.iconMuted = sprite("IconMuted");
             theme.softShadow = AssetDatabase.LoadAssetAtPath<Sprite>(BoardFolder + "/SoftShadow.png");

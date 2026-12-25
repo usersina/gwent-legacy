@@ -53,6 +53,19 @@ namespace Gwent.Battle
             return null;
         }
 
+        // What a card says of itself besides its name, for the deck builder's search: its description, and that it is a hero
+        // or agile when the description tells its other ability ("" for a plain unit)
+        public static string Words(Card card)
+        {
+            CardDescription description = For(card);
+            string words = description != null ? description.Title + " " + description.Text : "";
+            if (card.IsUnit && card.unique && description != Hero)
+                words += " " + Hero.Title;
+            if (card.IsUnit && card.row == Row.Agile && description != Agile)
+                words += " " + Agile.Title;
+            return words;
+        }
+
         private static readonly CardDescription Hero = new CardDescription("ability.hero.title", "ability.hero.text");
 
         private static readonly CardDescription Agile = new CardDescription("ability.agile.title", "ability.agile.text", "agile"); // Francesca, Hope of the Aen Seidhe moves it later
