@@ -2498,6 +2498,10 @@ MonoBehaviour:
     m_Localized: "Se cambia el l\xEDder: no lo tienes"
     m_Metadata:
       m_Items: []
+  - m_Id: 17971831985881088
+    m_Localized: ', '
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

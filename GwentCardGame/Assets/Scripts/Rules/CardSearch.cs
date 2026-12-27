@@ -5,18 +5,22 @@ using System.Text;
 namespace Gwent.Rules
 {
     // The deck builder's search: every word typed must be in the card's name (anywhere) or begin a word of its ability's
-    // name or text. Letter case and accents don't matter ("medico" finds "Médico").
+    // name or text. Letter case and accents don't matter ("medico" finds "Médico"). Chinese has no spaces between its words: there,
+    // a word of the ability may begin anywhere.
     public static class CardSearch
     {
         // Ability texts are long: a word shorter than this would be in nearly all of them
         public const int MinAbilityLetters = 3;
+
+        // A Chinese word says as much in two characters
+        public const int MinAbilityCharacters = 2;
 
         public static bool Matches(string query, string name, string ability)
         {
             string folded_name = Fold(name), folded_ability = Fold(ability);
             foreach (string word in Words(query))
                 if (folded_name.IndexOf(word, StringComparison.Ordinal) < 0
-                    && (word.Length < MinAbilityLetters || !BeginsAWord(folded_ability, word)))
+                    && (word.Length < (IsChinese(word[0]) ? MinAbilityCharacters : MinAbilityLetters) || !BeginsAWord(folded_ability, word)))
                     return false;
             return true;
         }
@@ -79,9 +83,15 @@ namespace Gwent.Rules
         private static bool BeginsAWord(string text, string word)
         {
             for (int at = text.IndexOf(word, StringComparison.Ordinal); at >= 0; at = text.IndexOf(word, at + 1, StringComparison.Ordinal))
-                if (at == 0 || !char.IsLetterOrDigit(text[at - 1]))
+                if (at == 0 || !char.IsLetterOrDigit(text[at - 1]) || IsChinese(word[0]) || IsChinese(text[at - 1]))
                     return true;
             return false;
+        }
+
+        // The CJK ideographs in common use
+        private static bool IsChinese(char c)
+        {
+            return c >= '\u3400' && c <= '\u9FFF';
         }
     }
 }

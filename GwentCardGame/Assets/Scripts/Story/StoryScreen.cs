@@ -301,7 +301,7 @@ namespace Gwent.Story
             List<string> lines = new List<string>();
             List<StoryPlace> here = reward.Revealed.Where(place => place.Region == region?.Id || region == null).ToList();
             if (here.Count > 0)
-                lines.Add(Loc.T(Loc.UI, "story.on_map", string.Join(", ", here.Select(place => place.Name))));
+                lines.Add(Loc.T(Loc.UI, "story.on_map", Loc.List(here.Select(place => place.Name))));
             foreach (StoryRegion opened in reward.Regions)
                 lines.Add(Loc.T(Loc.UI, "story.region_open", opened.Name));
             if (reward.Cards.Count > 0 && story.CollectionComplete)

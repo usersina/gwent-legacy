@@ -2495,6 +2495,10 @@ MonoBehaviour:
     m_Key: deck.code_leader_story
     m_Metadata:
       m_Items: []
+  - m_Id: 17971831985881088
+    m_Key: common.list_comma
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -204,6 +204,28 @@ namespace Gwent.Rules.Tests
             Assert.IsNull(DeckRules.ToFileName("   "));
             Assert.IsNull(DeckRules.ToFileName("???"));
             Assert.IsNull(DeckRules.ToFileName(DeckRules.EmptyDeckName));
+            Assert.AreEqual("mdico", DeckRules.ToFileName("Médico"), "as it was before other alphabets had files");
+        }
+
+        [Test]
+        public void NamesInOtherAlphabetsHaveAFileEach()
+        {
+            string[] names = { "狂猎", "北方", "狂猎 1", "北方 1", "Моя колода", "Твоя колода", "Моя 1", "1", "Wild 狂猎" };
+            HashSet<string> files = new HashSet<string>();
+            foreach (string name in names)
+            {
+                string file = DeckRules.ToFileName(name);
+                Assert.IsNotNull(file, name);
+                StringAssert.IsMatch("^[a-z0-9_-]+$", file, name);
+                Assert.IsTrue(files.Add(file), name + " shares its file with another");
+            }
+            // The decks saved are found again by it: it must never change
+            Assert.AreEqual("uacc0f251", DeckRules.ToFileName("狂猎"));
+            Assert.AreEqual("wild_u80c15f2e", DeckRules.ToFileName("Wild 狂猎"));
+            Assert.IsTrue(DeckRules.NamesCollide("狂猎！", "狂猎"));
+            Assert.IsTrue(DeckRules.NamesCollide("Моя  Колода", "моя колода"));
+            Assert.IsFalse(DeckRules.NamesCollide("狂猎", "北方"));
+            Assert.IsNull(DeckRules.ToFileName("！？"));
         }
 
         [Test]
@@ -443,6 +465,11 @@ namespace Gwent.Rules.Tests
         [TestCase("edic", "Yennefer", "Medic", false)] // an ability's words by their beginning only
         [TestCase("me", "Yennefer", "Medic", false)]   // and not by a letter or two
         [TestCase("", "Nekker", "", true)]
+        [TestCase("猎魔", "年轻的猎魔人", "", true)] // Chinese: no spaces between the words
+        [TestCase("间谍", "古雷特的雷索", "放置于对方半场的间谍", true)]
+        [TestCase("牌组", "丹德里恩", "随后从己方牌组中抽2张牌", true)]
+        [TestCase("抽", "丹德里恩", "随后从己方牌组中抽2张牌", false)] // one character of a long text says too little
+        [TestCase("医生", "丹德里恩", "随后从己方牌组中抽2张牌", false)]
         public void ASearchFindsNamesAndAbilities(string query, string name, string ability, bool found)
         {
             Assert.AreEqual(found, CardSearch.Matches(query, name, ability));
@@ -450,6 +477,7 @@ namespace Gwent.Rules.Tests
 
         [TestCase("nek", "Nekker", "[Nek]ker")]
         [TestCase("e", "Médico", "M[é]dico")]
+        [TestCase("雷索", "古雷特的雷索", "古雷特的[雷索]")]
         [TestCase("anna na", "Anna", "[Anna]")]
         [TestCase("medic", "Yennefer", "Yennefer")]
         public void AMatchIsMarkedInTheName(string query, string name, string marked)

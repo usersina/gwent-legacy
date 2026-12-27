@@ -46,7 +46,7 @@ Everything in `Assets/Scripts` but the rules is the `Gwent.Game` assembly; the e
 | `Assets/Resources/W3` | The Witcher 3's interface art: notices' emblems, ability effects, the end of battle emblems (see `CREDITS.md`) |
 | `Assets/Tests/EditMode` | Unit tests for the rules and the AI's difficulties, a fuzz test that plays hundreds of random battles, and the story's (its content, a play-through to Collect 'Em All, and a balance report run by name: see [Testing](testing.md#unit-tests)) |
 | `Assets/Tests/Net` | LAN tests: two players on this computer over its loopback network (finding a game, joining it, the messages, a link's end) |
-| `Assets/Localization` | The languages (see [Localization](localization.md)): `Source/*.csv` hold the texts (`key,en,es`), `Tables/` is made from them by **Gwent > Localization > Build Tables** (`Assets/Editor/GwentLocalization.cs`); `Loc` (in `Core`) looks a text up, and `CardText` gives the cards' and factions' names |
+| `Assets/Localization` | The languages (see [Localization](localization.md)): `Source/*.csv` hold the texts (`key,en,es,ru,zh-Hans`), `Tables/` is made from them by **Gwent > Localization > Build Tables** (`Assets/Editor/GwentLocalization.cs`); `Loc` (in `Core`) looks a text up, and `CardText` gives the cards' and factions' names |
 | `Assets/Tests/Content` | Checks of the content: every card has its art and the description box it should (with its icon), every track its label, each group holds its whole folder, nothing is also in Resources, and the translation tables are complete (`LocalizationTests`) |
 | `Assets/Editor/GwentAutoplay.cs` | End-to-end smoke test that plays full battles |
 | `Assets/Editor/GwentMonkey.cs` | Monkey test: battles under a storm of random input |
@@ -55,7 +55,7 @@ Everything in `Assets/Scripts` but the rules is the `Gwent.Game` assembly; the e
 ## Where the game keeps its data
 
 - **Decks**: `Application.persistentDataPath/Decks/<faction>/<file name>.json`, the file name being the deck's name in lower case
-  with anything unsafe removed (`My Deck!` is `my_deck.json`). On the web, in the browser.
+  with anything unsafe removed (`My Deck!` is `my_deck.json`); a name with letters of another alphabet ends in a number made from it (`u1a2b3c4d.json`). On the web, in the browser.
 - **Settings** (and your LAN name): `PlayerPrefs`.
 - **A LAN battle under way**: `Application.persistentDataPath/lan-battle-host.bin` or `lan-battle-guest.bin`, gone once the
   battle is over (see [Play on LAN](lan.md#a-lost-connection)).

@@ -2,9 +2,9 @@
 
 [Docs](README.md) › Localization
 
-The game speaks English, Spanish (neutral Latin American Spanish) and Russian, through Unity's Localization package
+The game speaks English, Spanish (neutral Latin American Spanish), Russian and Simplified Chinese, through Unity's Localization package
 (`com.unity.localization`). It starts in English, never in the system's language; **Settings > Game > Language** changes it at
-once, and the game keeps the choice. For a build or a test, `-language=es` (or `ru`) on the command line picks the language at start.
+once, and the game keeps the choice. For a build or a test, `-language=es` (or `ru`, `zh-Hans`) on the command line picks the language at start.
 
 ## Contents
 
@@ -13,6 +13,7 @@ once, and the game keeps the choice. For a build or a test, `-language=es` (or `
 - [Adding or changing a text](#adding-or-changing-a-text)
 - [Adding a language](#adding-a-language)
 - [Checking it](#checking-it)
+- [The Chinese texts and font](#the-chinese-texts-and-font)
 
 ## What is translated
 
@@ -38,7 +39,7 @@ Assets/Localization/
   Locales/, LocalizationSettings.asset
 ```
 
-Each CSV is one table and has a column per language after the key, `key,en,es,ru` (RFC 4180, UTF-8: a text with a comma or a line break goes in quotes):
+Each CSV is one table and has a column per language after the key, `key,en,es,ru,zh-Hans` (RFC 4180, UTF-8: a text with a comma or a line break goes in quotes):
 
 | Table | `Loc` | What it holds | Keys |
 | --- | --- | --- | --- |
@@ -75,17 +76,20 @@ What to know:
 
 ## Adding a language
 
-1. Add its column to the three CSVs (`key,en,es,ru,fr`), translating every row.
-2. Add its code to `Codes` in `Assets/Editor/GwentLocalization.cs` (`{ "en", "es", "ru", "fr" }`) and run **Build Tables**. The language
+1. Add its column to the three CSVs (`key,en,es,ru,zh-Hans,fr`), translating every row.
+2. Add its code to `Codes` in `Assets/Editor/GwentLocalization.cs` (`{ "en", "es", "ru", "zh-Hans", "fr" }`) and run **Build Tables**. The language
    appears in Settings under its own name (`CultureInfo.NativeName`).
 3. Make sure the game's fonts can draw its letters. The font assets in `Assets/Fonts` are static atlases of Latin letters; each has
    a dynamic fallback, `<font> Cyrillic SDF.asset`, made by Build Tables from a font that has the letters (`Fallbacks` in
-   `GwentLocalization.cs`: Alegreya Sans for itself, Cormorant SC for Cinzel, which has no Cyrillic). A script none of them covers
-   (Greek, Chinese…) needs a font file with it and a fallback of its own there; check a font's letters before choosing it.
-   The menus (UI Toolkit) draw from the font files themselves (`Gwent.uss`), not those assets: their fallback is
-   `CormorantSC-SemiBold UI.asset`, in the panels' text settings (`MenusText.asset`, also made by Build Tables). Check a new
+   `GwentLocalization.cs`: Alegreya Sans for itself, Cormorant SC for Cinzel, which has no Cyrillic). Chinese has one
+   fallback they share, `NotoSerifSC-Medium SDF.asset` (`ChineseSource`), also given to TextMesh Pro's default font, which the
+   names on the deck builder's cards use. A script none of them covers (Greek, Japanese…) needs a
+   font file with it and a fallback of its own there; check a font's letters before choosing it.
+   The menus (UI Toolkit) draw from the font files themselves (`Gwent.uss`), not those assets: their fallbacks are
+   `CormorantSC-SemiBold UI.asset` and `NotoSerifSC-Medium UI.asset`, in the panels' text settings (`MenusText.asset`, also made by Build Tables). Check a new
    script with the computer's fonts out of reach (`bwrap --dev-bind / / --tmpfs /usr/share/fonts ./GwentLegacy.x86_64`) or in the
    browser: otherwise a missing letter is quietly drawn from an installed font.
+   A language whose words have no spaces between them also needs a look at the deck builder's search (`CardSearch`).
 4. Add its code to `Languages` in `LocalizationTests`: every row must then have a text in it, with the English's placeholders.
 
 ## Checking it
@@ -93,10 +97,18 @@ What to know:
 `Assets/Tests/Content/LocalizationTests.cs` runs with the EditMode tests (see [Testing](testing.md#unit-tests)) and reads the CSVs,
 not the built tables, so a text is checked before Build Tables is run. It fails when:
 
-- a CSV's header is not `key,en,es,ru`, a row has another shape or an empty text in any language, or repeats a key;
+- a CSV's header is not `key,en,es,ru,zh-Hans`, a row has another shape or an empty text in any language, or repeats a key;
 - a translation loses or adds a placeholder (`{0}`, `{Enter}`…);
 - the code looks up (`Loc.T(Loc.<Table>, "literal.key")`) a key its table lacks, or the rules page lists a topic or entry whose
   keys the `Rules` table lacks, or a quick chat line has no text. A key put together at run time (`"battle." + name`) is not seen;
 - a card has no name in `Cards.csv`, or a description key `Cards.csv` lacks (`CardDescriptionTests`).
 
-By hand: switch the language in Settings and walk the screens; `-language=es` or `-language=ru` starts a build in Spanish or Russian.
+By hand: switch the language in Settings and walk the screens; `-language=es`, `-language=ru` or `-language=zh-Hans` starts a build in that language.
+
+## The Chinese texts and font
+
+- The names and terms follow The Witcher 3's Chinese edition where they are known (昆特牌, 同胞之情, 蔽日浓雾…); a few cards of
+  Skellige and some leaders' titles are our own translation. One term per thing: 战力 strength, 牌组 deck, 局 round, 放弃跟牌 pass.
+- `NotoSerifSC-Medium.otf` is Noto Serif CJK SC cut down to the 6,763 characters of GB 2312 and the full-width punctuation
+  (2 MB; the whole font is 25). That is every common character, for the names players type too; a rarer one shows as an empty
+  box. A translation that needs one: make the file again with fontTools' `pyftsubset` and the character added.

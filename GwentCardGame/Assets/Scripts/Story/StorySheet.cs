@@ -276,7 +276,7 @@ namespace Gwent.Story
                     faction.AddToClassList("story-round__faction");
                     row.Add(faction);
                     if (round.Prize.Count > 0)
-                        ElementTooltip.Attach(row, () => Loc.T(Loc.UI, "story.round_wins", string.Join(", ", round.Prize.Select(id => db.Get(id).LocalName()))));
+                        ElementTooltip.Attach(row, () => Loc.T(Loc.UI, "story.round_wins", Loc.List(round.Prize.Select(id => db.Get(id).LocalName()))));
                     list.Add(row);
                 }
                 return;
@@ -385,7 +385,7 @@ namespace Gwent.Story
                 return Loc.T(Loc.UI, "story.got_none");
             if (reward.Cards.Count > 3)
                 return Loc.T(Loc.UI, "story.got_many", reward.Cards.Count);
-            return Loc.T(Loc.UI, reward.Cards.Count == 1 ? "story.got_one" : "story.got_few", string.Join(", ", reward.Cards.Select(id => db.Get(id).LocalName())));
+            return Loc.T(Loc.UI, reward.Cards.Count == 1 ? "story.got_one" : "story.got_few", Loc.List(reward.Cards.Select(id => db.Get(id).LocalName())));
         }
     }
 }

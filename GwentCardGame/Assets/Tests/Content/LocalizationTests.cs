@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Gwent.Content.Tests
 {
-    // The tables are made from Assets/Localization/Source/<Table>.csv ("key,en,es,ru"), so these read the CSVs, not the built
+    // The tables are made from Assets/Localization/Source/<Table>.csv ("key,en,es,ru,zh-Hans"), so these read the CSVs, not the built
     // assets: a text added in a CSV is checked before Build Tables is run. A key used in the code that no table has would
     // show on screen as the key itself.
     public class LocalizationTests
@@ -17,7 +17,7 @@ namespace Gwent.Content.Tests
         private static readonly string[] TableNames = { "UI", "Cards", "Rules" };
 
         // The languages every table has, in its header's order (key, then these); English is the one the others are checked against
-        private static readonly string[] Languages = { "en", "es", "ru" };
+        private static readonly string[] Languages = { "en", "es", "ru", "zh-Hans" };
 
         private struct Row
         {
