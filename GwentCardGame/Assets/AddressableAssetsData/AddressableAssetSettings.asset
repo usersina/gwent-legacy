@@ -74,6 +74,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b520b5a8ac0f463398b493cf27b14a5f, type: 2}
   - {fileID: 11400000, guid: 4a42610622f608007ad741ed059fef57, type: 2}
   - {fileID: 11400000, guid: 00335f84a97f680fa8f08ff79c5e9158, type: 2}
+  - {fileID: 11400000, guid: 9b6e4f9e24dd03d0fbcb89ee415d7a47, type: 2}
   - {fileID: 11400000, guid: 4fff52e0085151b42b8264bb6d29a5c9, type: 2}
   - {fileID: 11400000, guid: 9f5dfcf32a7da20549c4e3e1e9a50dbd, type: 2}
   - {fileID: 11400000, guid: cc480b8b2fe002d4c90256b3d71dd79f, type: 2}
@@ -125,6 +126,7 @@ MonoBehaviour:
     - Locale-es
     - Preload
     - Locale-ru
+    - Locale-zh-Hans
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 8518bae304693aad994e0cd12af1a096, type: 2}

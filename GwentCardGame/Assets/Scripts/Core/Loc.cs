@@ -41,6 +41,12 @@ namespace Gwent.Core
             return text;
         }
 
+        // Names one after the other, with the comma of the current language ("Geralt, Ciri")
+        public static string List(IEnumerable<string> names)
+        {
+            return string.Join(T(UI, "common.list_comma"), names);
+        }
+
         // The languages as their own names say them ("English", "Español"), in the settings' order
         public static IReadOnlyList<Locale> Languages { get { return LocalizationSettings.AvailableLocales.Locales; } }
 

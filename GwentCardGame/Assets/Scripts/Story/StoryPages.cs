@@ -45,7 +45,7 @@ namespace Gwent.Story
                     if (hidden)
                         Line(entry, "• " + Loc.T(Loc.UI, "story.more_to_come"), false);
                     if (quest.Reward.Count > 0)
-                        Line(entry, Loc.T(Loc.UI, done ? "story.reward_done" : "story.reward", string.Join(", ", quest.Reward.Select(id => db.Get(id).LocalName()))), done);
+                        Line(entry, Loc.T(Loc.UI, done ? "story.reward_done" : "story.reward", Loc.List(quest.Reward.Select(id => db.Get(id).LocalName()))), done);
                 }
                 VisualElement collect = Entry(entries, Loc.T(Loc.UI, "story.collect_all"), story.CollectionComplete);
                 Line(collect, (story.CollectionComplete ? "✓ " : "• ") + Loc.T(Loc.UI, "story.every_card_count", story.State.Cards.Count, AllCards), story.CollectionComplete);

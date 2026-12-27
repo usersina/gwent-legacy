@@ -162,13 +162,21 @@ namespace Gwent.Rules
             return own + suffix;
         }
 
-        // Display name => safe file name without extension ("My Deck!" => "my_deck"), null if nothing usable remains
+        // Display name => safe file name without extension ("My Deck!" => "my_deck"), null if nothing usable remains.
+        // Letters of other alphabets (Chinese, Russian...) are not safe in a file name on every system: a name with any gets a
+        // number made from all of its letters, so that "霜 1" and "雾 1" have a file each
         public static string ToFileName(string display_name)
         {
             string name = NormalizeDisplayName(display_name).ToLowerInvariant();
             StringBuilder builder = new StringBuilder();
+            bool other_letters = false;
+            uint number = 2166136261; // FNV-1a: the same on every device and in every version, as string.GetHashCode is not
             foreach (char c in name)
             {
+                if (char.IsLetterOrDigit(c) || c == '-' || c == ' ' || c == '_')
+                    number = unchecked((number ^ (c == ' ' ? '_' : c)) * 16777619);
+                if (c > LastLatinLetter && char.IsLetterOrDigit(c))
+                    other_letters = true;
                 if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')
                     builder.Append(c);
                 else if (c == ' ' || c == '_')
@@ -178,8 +186,12 @@ namespace Gwent.Rules
             if (builder.ToString().StartsWith("__", StringComparison.Ordinal))
                 return null;
             string file_name = builder.ToString().Trim('_');
+            if (other_letters)
+                file_name += (file_name.Length == 0 ? "" : "_") + "u" + number.ToString("x8");
             return file_name.Length == 0 ? null : file_name;
         }
+
+        private const char LastLatinLetter = '\u024F';
 
         // Two decks clash when they would share a file or only differ by letter case
         public static bool NamesCollide(string first, string second)

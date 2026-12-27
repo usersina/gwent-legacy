@@ -451,7 +451,7 @@ namespace Gwent.Battle
                 CardArt.Show(art, card);
             }
             if (reward.Cards.Count > 0)
-                line.Text(reward.Cards.Count <= 2 ? string.Join(", ", reward.Cards.Select(card => db.Get(card).LocalName())) : Loc.T(Loc.UI, "end.cards", reward.Cards.Count), theme.text);
+                line.Text(reward.Cards.Count <= 2 ? Loc.List(reward.Cards.Select(card => db.Get(card).LocalName())) : Loc.T(Loc.UI, "end.cards", reward.Cards.Count), theme.text);
             if (reward.Crowns > 0)
             {
                 line.Picture("Coin", theme.iconCoin, theme.goldBright, new Vector2(34, 34));

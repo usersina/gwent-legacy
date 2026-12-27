@@ -4,6 +4,21 @@ Every push to `main` is a release: it replaces the one GitHub release, `latest`,
 notes. A push to `main` is only released when this file has a new section since the last release: add one, headed by the
 date, before pushing.
 
+## 2026-12-27
+
+The game speaks Chinese.
+
+### Languages
+
+- **Simplified Chinese** (简体中文), in Settings > Game > Language: the menus, the battle, the cards, the deck builder and the
+  rules page, with the names The Witcher 3's Chinese edition uses (#45). The story's places, quests and dialogue stay in
+  English, as in the other languages. Corrections to the wording are welcome on GitHub.
+- The deck builder's search works in Chinese, which has no spaces between words.
+
+### Deck builder
+
+- A deck can be named in any alphabet: a name all in Russian or Chinese letters was refused before.
+
 ## 2026-12-25 (2)
 
 Your decks in a library, and deck codes to share them.

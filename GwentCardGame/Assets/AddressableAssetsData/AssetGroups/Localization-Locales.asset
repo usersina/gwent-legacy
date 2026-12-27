@@ -15,28 +15,40 @@ MonoBehaviour:
   m_GroupName: Localization-Locales
   m_GUID: d92e23cb38edd1842afe0835e5c91cbf
   m_SerializeEntries:
+  - m_GUID: 678188e8ae7fa75429574290476aa093
+    m_Address: Chinese (Simplified)
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 903f9fbd59cffa1548dedec7835a60f9
     m_Address: Russian
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: b54587126206ac6449fce226bc9ed2b1
     m_Address: English
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: f969df9e5dd193945b5286307b1960f2
     m_Address: Spanish
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: f501d7e5487ad7a6d81a1c97cb901b43, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: f9f4f738df2cb794ab987fdac65d0437, type: 2}
     - {fileID: 11400000, guid: 8782f3a213074214387fbdb2e2112e86, type: 2}
-    - {fileID: 11400000, guid: 2a745fe3274816f4b8b327942486f3a6, type: 2}
+    m_SchemaDisplayOrder: []
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
